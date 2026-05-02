@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>⚡ AMZ Analytics v5</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0f1a;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-serif;font-size:13px}
+.hdr{background:#13162a;border-bottom:1px solid #1e2340;padding:0 16px;display:flex;align-items:center;gap:12px;height:50px;position:sticky;top:0;z-index:50}
+.logo{color:#6366f1;font-weight:800;font-size:15px;white-space:nowrap}
+.tab{padding:5px 11px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:500;background:transparent;color:#94a3b8;transition:all .2s}.tab.active{background:#6366f1;color:#fff}.tab:hover:not(.active){background:#1e2340}
+.hdr-r{margin-left:auto;display:flex;gap:7px;align-items:center}
+.btn-p{background:#6366f1;color:#fff;border:none;border-radius:7px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:500;transition:all .2s}.btn-p:hover{background:#4f46e5}
+.btn-o{background:transparent;color:#6366f1;border:1px solid #6366f1;border-radius:7px;padding:5px 12px;cursor:pointer;font-size:12px;transition:all .2s}.btn-o:hover{background:#6366f111}
+.btn-s{background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px;transition:all .2s}.btn-s:hover{background:#334155;color:#e2e8f0}
+.btn-s.active{background:#6366f1;color:#fff;border-color:#6366f1}
+.btn-danger{background:#ef444422;color:#ef4444;border:1px solid #ef444444;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px}
+.badge{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500}
+.body{padding:16px;max-width:1400px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:900px){.g4,.g5,.g2,.g21,.g3{grid-template-columns:1fr}}
+.card{background:#13162a;border:1px solid #1e2340;border-radius:11px;padding:16px}.mb{margin-bottom:14px}
+.sec{font-size:13px;font-weight:600;margin-bottom:12px}
+.kpi{background:#13162a;border:1px solid #1e2340;border-radius:11px;padding:14px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:7px 9px;font-size:11px;color:#64748b;border-bottom:1px solid #1e2340;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:#e2e8f0}
+td{padding:7px 9px;border-bottom:1px solid #0d0f1a;font-size:12px}tr:hover td{background:#1a1d33}
+.tbadge{padding:2px 6px;border-radius:4px;font-size:11px;font-weight:500;display:inline-block}
+.inp{background:#0d0f1a;border:1px solid #1e2340;border-radius:7px;padding:6px 9px;color:#e2e8f0;font-size:12px;width:100%;outline:none;transition:border .2s}.inp:focus{border-color:#6366f1}
+select.inp{cursor:pointer}
+.label{color:#64748b;font-size:11px;margin-bottom:3px;display:block}
+.modal-bg{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:200;display:none}.modal-bg.open{display:flex}
+.modal{background:#13162a;border:1px solid #1e2340;border-radius:12px;padding:18px;width:700px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.drop-zone{border:2px dashed #1e2340;border-radius:9px;padding:14px;text-align:center;cursor:pointer;margin-bottom:8px;transition:border .2s}.drop-zone:hover{border-color:#6366f1}
+.log-item{padding:6px 9px;background:#0d0f1a;border-radius:7px;margin-bottom:5px;font-size:12px}
+.irow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1e2340;font-size:12px}
+.period-bar{background:#13162a;border:1px solid #1e2340;border-radius:9px;padding:7px 12px;margin-bottom:14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.filter-bar{background:#13162a;border:1px solid #1e2340;border-radius:9px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.upload-section{margin-bottom:12px;border:1px solid #1e2340;border-radius:9px;overflow:hidden}
+.upload-section-header{padding:10px 14px;background:#0d0f1a;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600}
+.upload-section-body{padding:10px 14px;display:none}
+.upload-section.open .upload-section-body{display:block}
+.upload-section-header .chevron{transition:transform .2s;font-size:10px}
+.upload-section.open .upload-section-header .chevron{transform:rotate(90deg)}
+.month-upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+@media(max-width:700px){.month-upload-grid{grid-template-columns:repeat(2,1fr)}}
+.month-upload-btn{padding:6px 8px;border-radius:6px;border:1px solid #1e2340;background:#0d0f1a;color:#94a3b8;cursor:pointer;font-size:11px;text-align:center;transition:all .2s;position:relative}
+.month-upload-btn:hover{border-color:#6366f1;color:#e2e8f0}
+.month-upload-btn.uploaded{border-color:#22c55e;background:#22c55e11;color:#22c55e}
+.month-upload-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tooltip{position:relative}.tooltip:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1e293b;color:#e2e8f0;padding:6px 10px;border-radius:6px;font-size:11px;white-space:pre-line;max-width:300px;z-index:100;border:1px solid #334155}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.scrollable-table{overflow:auto;max-height:500px}
+.clickable-row{cursor:pointer}
+.clickable-row:hover td{background:#1e2340!important}
+.overstock-badge{background:#8b5cf622;color:#8b5cf6;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600}
+.production-badge{background:#06b6d422;color:#06b6d4;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600}
+.batch-zone{border:2px dashed #6366f155;border-radius:9px;padding:14px 18px;text-align:center;cursor:pointer;transition:all .2s;background:linear-gradient(135deg,#6366f108,#a78bfa08);margin-bottom:8px}
+.batch-zone:hover{border-color:#6366f1;background:linear-gradient(135deg,#6366f115,#a78bfa15)}
+.batch-zone.drag-over{border-color:#6366f1;background:#6366f122;transform:scale(1.01)}
+.batch-result{background:#0d0f1a;border-radius:7px;padding:8px 10px;margin-top:6px;font-size:11px;display:none}
+.batch-item{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #1e2340}
+.batch-item:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">⚡ AMZ Analytics</div>
+  <div style="display:flex;gap:3px">
+    <button class="tab active" onclick="showTab('dash')">📊 대시보드</button>
+    <button class="tab" onclick="showTab('pay')">💰 수익분석</button>
+    <button class="tab" onclick="showTab('inv')">🏭 재고관리</button>
+    <button class="tab" onclick="showTab('ads')">📢 광고최적화</button>
+  </div>
+  <div class="hdr-r">
+    <span id="save-indicator" style="font-size:11px;color:#64748b;display:none">💾 저장됨</span>
+    <span id="src-badge" class="badge" style="background:#f59e0b22;color:#f59e0b">● 샘플</span>
+    <button class="btn-o" onclick="openModal('upload')">📁 파일 업로드</button>
+    <button class="btn-s" onclick="showResetInfo()" style="color:#ef4444;border-color:#ef444455" title="저장된 모든 데이터 삭제">🗑️ 초기화</button>
+  </div>
+</div>
+<div class="body">
+
+<!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+<div id="page-dash" class="page active">
+  <div class="filter-bar">
+    <span style="color:#64748b;font-size:11px;font-weight:600">📅 기간:</span>
+    <button class="btn-s active" onclick="setDashFilter('all')">전체</button>
+    <button class="btn-s" onclick="setDashFilter('month')">월별</button>
+    <button class="btn-s" onclick="setDashFilter('custom')">기간설정</button>
+    <select class="inp" id="dash-month-sel" style="width:130px;display:none" onchange="renderDash()"></select>
+    <input type="date" class="inp" id="dash-start" style="width:130px;display:none" onchange="renderDash()"/>
+    <span id="dash-date-sep" style="display:none;color:#64748b">~</span>
+    <input type="date" class="inp" id="dash-end" style="width:130px;display:none" onchange="renderDash()"/>
+    <span style="color:#334155;margin:0 4px">|</span>
+    <span style="color:#64748b;font-size:11px;font-weight:600">뷰:</span>
+    <button class="btn-s active" onclick="setDashView('child')">Child SKU</button>
+    <button class="btn-s" onclick="setDashView('parent')">Parent 그룹</button>
+    <span id="parent-map-badge" style="display:none;font-size:10px;background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;border-radius:4px;padding:2px 7px">🗂️ Parent 매핑 <span id="parent-map-count"></span>개</span>
+  </div>
+  <div class="g4 mb">
+    <div class="kpi"><div style="color:#64748b;font-size:11px">총 매출</div><div id="d-rev" style="font-size:20px;font-weight:700;color:#6366f1;margin-top:4px">$0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">추정 순수익</div><div id="d-pf" style="font-size:20px;font-weight:700;color:#22c55e;margin-top:4px">$0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">총 주문</div><div id="d-units" style="font-size:20px;font-weight:700;color:#f59e0b;margin-top:4px">0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">SKU 수</div><div id="d-cnt" style="font-size:20px;font-weight:700;color:#06b6d4;margin-top:4px">0</div></div>
+  </div>
+  <div id="d-rates" class="card mb" style="padding:10px 14px"></div>
+  <div class="g2 mb">
+    <div class="card"><div class="sec">매출 상위 — 비용 구조</div><div id="chartWrap" style="overflow-y:auto"><canvas id="chartBar"></canvas></div></div>
+    <div class="card"><div class="sec">SKU 매출 구성</div><div style="height:280px"><canvas id="chartPie"></canvas></div></div>
+  </div>
+  <div class="card mb"><div class="sec">📈 월별 매출 추이</div><div style="height:240px"><canvas id="chartMonthly"></canvas></div></div>
+  <div class="card mb"><div class="sec">SKU 매출 상세</div><div class="scrollable-table"><table><thead><tr>
+    <th onclick="sortDash('#')">#</th>
+    <th onclick="sortDash('sku')" id="th-sku-label">Merchant SKU</th>
+    <th onclick="sortDash('asin')" id="th-asin-label">ASIN</th>
+    <th onclick="sortDash('rev')">매출 ▼</th>
+    <th onclick="sortDash('amzFee')">수수료</th>
+    <th onclick="sortDash('adCost')">광고비</th>
+    <th onclick="sortDash('skuCogs')">제조원가</th>
+    <th onclick="sortDash('shipCost')">배송비</th>
+    <th onclick="sortDash('profit')">순수익</th>
+    <th onclick="sortDash('units')">주문수</th>
+    <th onclick="sortDash('avgPrice')">평균단가</th>
+    <th onclick="sortDash('margin')">마진율</th>
+  </tr></thead><tbody id="d-tbody"></tbody></table></div></div>
+</div>
+
+<!-- ═══════════════════ PAYMENTS ═══════════════════ -->
+<div id="page-pay" class="page">
+  <div id="pay-empty" style="text-align:center;padding:60px;color:#64748b"><div style="font-size:42px;margin-bottom:12px">💳</div><div style="font-weight:600;margin-bottom:8px">수익분석 데이터 없음</div><div style="font-size:12px;margin-bottom:16px">Payments PDF, 생산발주(원가) XLSX, 배송비 Invoice PDF를 업로드하세요</div><button class="btn-p" onclick="openModal('upload')">📁 파일 업로드</button></div>
+  <div id="pay-content" style="display:none">
+    <div class="filter-bar">
+      <span style="color:#64748b;font-size:11px;font-weight:600">📅 기간 필터:</span>
+      <button class="btn-s active" onclick="setPayFilter('all')">전체</button>
+      <button class="btn-s" onclick="setPayFilter('month')">월별</button>
+      <button class="btn-s" onclick="setPayFilter('custom')">기간설정</button>
+      <select class="inp" id="pay-month-sel" style="width:130px;display:none" onchange="renderPay()"></select>
+      <input type="date" class="inp" id="pay-start" style="width:130px;display:none" onchange="renderPay()"/>
+      <span id="pay-date-sep" style="display:none;color:#64748b">~</span>
+      <input type="date" class="inp" id="pay-end" style="width:130px;display:none" onchange="renderPay()"/>
+    </div>
+    <div class="g5 mb">
+      <div class="kpi"><div style="color:#64748b;font-size:11px">총 수입 (Income)</div><div id="p-inc" style="font-size:18px;font-weight:700;color:#6366f1;margin-top:4px">$0</div></div>
+      <div class="kpi"><div style="color:#64748b;font-size:11px">Amazon 비용</div><div id="p-exp" style="font-size:18px;font-weight:700;color:#ef4444;margin-top:4px">$0</div></div>
+      <div class="kpi"><div style="color:#64748b;font-size:11px">제품원가 (COGS)</div><div id="p-cogs" style="font-size:18px;font-weight:700;color:#f59e0b;margin-top:4px">$0</div></div>
+      <div class="kpi"><div style="color:#64748b;font-size:11px">배송비 (Shipping)</div><div id="p-ship" style="font-size:18px;font-weight:700;color:#06b6d4;margin-top:4px">$0</div></div>
+      <div class="kpi"><div style="color:#64748b;font-size:11px">실질 순이익</div><div id="p-net" style="font-size:18px;font-weight:700;color:#22c55e;margin-top:4px">$0</div></div>
+    </div>
+    <div class="g21 mb">
+      <div class="kpi"><div style="color:#64748b;font-size:11px">순마진율 (수익 기준)</div><div id="p-mg" style="font-size:20px;font-weight:700;color:#f59e0b;margin-top:4px">0%</div></div>
+      <div class="kpi"><div style="color:#64748b;font-size:11px">원가+배송비율</div><div id="p-cogs-rate" style="font-size:20px;font-weight:700;color:#f59e0b;margin-top:4px">0%</div></div>
+    </div>
+    <div class="g21 mb">
+      <div class="card"><div class="sec" style="color:#22c55e">📈 수입 상세</div><div id="p-inc-det"></div></div>
+      <div class="card"><div class="sec" style="color:#ef4444">📉 Amazon 비용 상세</div><div id="p-exp-det"></div></div>
+    </div>
+    <div class="g21 mb">
+      <div class="card"><div class="sec" style="color:#f59e0b">🏭 제품원가 상세</div><div id="p-cogs-det"><div style="color:#64748b;font-size:12px;text-align:center;padding:20px">생산발주 XLSX 업로드 시 표시</div></div></div>
+      <div class="card"><div class="sec" style="color:#06b6d4">🚢 배송비 상세</div><div id="p-ship-det"><div style="color:#64748b;font-size:12px;text-align:center;padding:20px">배송 인보이스 PDF 업로드 시 표시</div></div></div>
+    </div>
+    <div class="card mb"><div class="sec">월별 추이</div><div style="height:220px"><canvas id="chartPay"></canvas></div></div>
+    <div class="card"><div class="sec">📅 업로드된 기간</div><div id="p-list"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ INVENTORY ═══════════════════ -->
+<div id="page-inv" class="page">
+  <div class="filter-bar" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="color:#64748b;font-size:11px;font-weight:600">🔍 필터 (복수 선택):</span>
+      <button class="btn-s inv-filter-btn active" data-f="all" onclick="toggleInvFilter('all',this)">전체</button>
+      <button class="btn-s inv-filter-btn" data-f="urgent" style="color:#ef4444" onclick="toggleInvFilter('urgent',this)">🔴 긴급</button>
+      <button class="btn-s inv-filter-btn" data-f="caution" style="color:#f59e0b" onclick="toggleInvFilter('caution',this)">🟡 주의</button>
+      <button class="btn-s inv-filter-btn" data-f="ok" style="color:#22c55e" onclick="toggleInvFilter('ok',this)">🟢 정상</button>
+      <button class="btn-s inv-filter-btn" data-f="overstock" style="color:#8b5cf6" onclick="toggleInvFilter('overstock',this)">📦 과잉재고</button>
+      <button class="btn-s inv-filter-btn" data-f="producing" style="color:#06b6d4" onclick="toggleInvFilter('producing',this)">🏭 생산중</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn-p" onclick="exportProductionOrder()" style="font-size:11px">📤 발주서 Export</button>
+    </div>
+  </div>
+  <div class="card mb" style="padding:10px 14px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px">
+        <label class="label" style="margin:0;white-space:nowrap">🏭 공장 Lead Time:</label>
+        <input type="number" class="inp" id="inv-flt" value="35" style="width:60px" onchange="renderInv()"/> <span style="color:#64748b;font-size:11px">일</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label class="label" style="margin:0;white-space:nowrap">🚢 배송 Lead Time:</label>
+        <input type="number" class="inp" id="inv-slt" value="20" style="width:60px" onchange="renderInv()"/> <span style="color:#64748b;font-size:11px">일</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label class="label" style="margin:0;white-space:nowrap">📋 생산중 발주:</label>
+        <select class="inp" id="inv-prod-order" style="width:200px" onchange="renderInv()">
+          <option value="">선택 안함</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="g4 mb" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi"><div style="color:#64748b;font-size:11px">🔴 긴급</div><div id="i-urg" style="font-size:20px;font-weight:700;color:#ef4444;margin-top:4px">0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">🟡 주의</div><div id="i-cau" style="font-size:20px;font-weight:700;color:#f59e0b;margin-top:4px">0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">🟢 정상</div><div id="i-ok" style="font-size:20px;font-weight:700;color:#22c55e;margin-top:4px">0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">권장 발주량</div><div id="i-tot" style="font-size:20px;font-weight:700;color:#6366f1;margin-top:4px">0</div></div>
+    <div class="kpi"><div style="color:#64748b;font-size:11px">💰 총 재고 자산</div><div id="i-val" style="font-size:20px;font-weight:700;color:#a78bfa;margin-top:4px">$0</div></div>
+  </div>
+  <div class="card"><div class="sec">재고 현황</div><div class="scrollable-table"><table><thead><tr>
+    <th onclick="sortInv('urgency')">상태</th>
+    <th onclick="sortInv('sku')">Merchant SKU</th>
+    <th onclick="sortInv('asin')">ASIN</th>
+    <th onclick="sortInv('cur')">현재재고</th>
+    <th onclick="sortInv('inbd')">입고예정</th>
+    <th>생산중</th>
+    <th onclick="sortInv('dailySales')">일판매</th>
+    <th onclick="sortInv('daysLeft')">잔여일</th>
+    <th>아마존권장</th>
+    <th>자체권장</th>
+    <th>발주일</th>
+    <th onclick="sortInv('value')">재고가치</th>
+  </tr></thead><tbody id="i-tbody"></tbody></table></div></div>
+</div>
+
+<!-- ═══════════════════ ADS ═══════════════════ -->
+<div id="page-ads" class="page">
+  <div style="background:#1a1030;border:1px solid #3b2060;border-radius:9px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span style="color:#a78bfa;font-size:12px;font-weight:600;white-space:nowrap">🔑 API Key</span>
+    <input type="password" class="inp" id="api-key" placeholder="sk-ant-api03-..." style="flex:1;min-width:180px"/>
+    <button class="btn-p" style="background:#7c3aed" onclick="saveKey()">저장</button>
+    <span id="key-st" style="font-size:11px;color:#64748b"></span>
+    <span style="font-size:11px;color:#64748b">발급: <a href="https://console.anthropic.com" target="_blank" style="color:#6366f1">console.anthropic.com</a></span>
+  </div>
+
+  <!-- Ad Filters -->
+  <div class="filter-bar">
+    <span style="color:#64748b;font-size:11px;font-weight:600">🔍 필터:</span>
+    <div style="display:flex;align-items:center;gap:4px">
+      <label class="label" style="margin:0">캠페인:</label>
+      <select class="inp" id="ads-campaign-filter" style="width:160px" onchange="renderAdsInsights()">
+        <option value="all">전체 캠페인</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <label class="label" style="margin:0">포트폴리오:</label>
+      <select class="inp" id="ads-portfolio-filter" style="width:140px" onchange="renderAdsInsights()">
+        <option value="all">전체</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <label class="label" style="margin:0">기간:</label>
+      <select class="inp" id="ads-period-filter" style="width:130px" onchange="renderAdsInsights()">
+        <option value="all">전체 기간</option>
+      </select>
+    </div>
+    <button class="btn-p" onclick="exportKeywordBids()" style="font-size:11px">📤 키워드 비딩 Export</button>
+  </div>
+
+  <!-- Ad Data Insights -->
+  <div id="ads-insights" class="card mb" style="display:none">
+    <div class="sec">📊 광고 데이터 인사이트</div>
+    <div id="ads-insights-summary" style="margin-bottom:12px"></div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="btn-s active" onclick="setAdsView('keyword')">키워드별</button>
+      <button class="btn-s" onclick="setAdsView('campaign')">캠페인별</button>
+    </div>
+    <div class="scrollable-table" style="max-height:400px">
+      <table><thead id="ads-table-head"></thead><tbody id="ads-table-body"></tbody></table>
+    </div>
+  </div>
+
+  <div class="g21 mb">
+    <div class="card">
+      <div class="sec">📊 캠페인 데이터</div>
+      <div style="margin-bottom:8px"><label class="label">캠페인명</label><input class="inp" id="a-camp" value="Sponsored Products"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div><label class="label">광고비($)</label><input class="inp" type="number" id="a-spend" value="3240"/></div>
+        <div><label class="label">노출수</label><input class="inp" type="number" id="a-impr" value="185000"/></div>
+        <div><label class="label">클릭수</label><input class="inp" type="number" id="a-clicks" value="2960"/></div>
+        <div><label class="label">주문수</label><input class="inp" type="number" id="a-orders" value="148"/></div>
+        <div><label class="label">ACOS(%)</label><input class="inp" type="number" id="a-acos" value="21.9"/></div>
+        <div><label class="label">TACOS(%) <span style="color:#6366f1;font-size:10px">기간 동기화</span></label><input class="inp" type="number" id="a-tacos" value="15.2"/></div>
+      </div>
+      <div style="margin-bottom:12px"><label class="label">키워드</label><textarea class="inp" id="a-kw" style="height:50px;resize:vertical">pop socket, magnetic pop socket</textarea></div>
+      <button class="btn-p" style="width:100%;padding:10px;font-size:13px" onclick="runAI()">🤖 AI 광고 전문가 분석 실행</button>
+    </div>
+    <div class="card">
+      <div class="sec">📈 현재 지표 <span class="tooltip" data-tip="업계 평균 지표 기준:\nCTR 0.5%: Amazon Sponsored Products 평균\nCVR 8%: Amazon 전체 카테고리 평균 전환율\nCPC $1.5: 클릭당 비용 기준\nACOS 30%: 목표 ACOS 기준치\nTACOS 20%: 전체 매출 대비 광고 비율 목표치\n※ 실제 업종/카테고리에 따라 차이가 있을 수 있습니다" style="color:#64748b;font-size:10px;cursor:help">ℹ️ 기준 설명</span></div>
+      <div id="a-metrics"></div>
+    </div>
+  </div>
+  <div id="a-loading" style="display:none;text-align:center;padding:40px" class="card mb"><div style="font-size:30px">🤖</div><div style="color:#6366f1;font-weight:600;margin-top:8px">AI 분석 중...</div></div>
+  <div id="a-result"></div>
+</div>
+</div>
+
+<!-- ═══════════════════ UPLOAD MODAL ═══════════════════ -->
+<div class="modal-bg" id="modal-upload" onclick="if(event.target===this)closeModal('upload')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-weight:700;font-size:15px">📁 파일 업로드</div><button style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px" onclick="closeModal('upload')">✕</button></div>
+
+    <!-- 탭별 업로드 섹션 -->
+    <div class="upload-section open" id="usec-dash">
+      <div class="upload-section-header" onclick="toggleUploadSection('usec-dash')">
+        <span>📊 대시보드 탭</span><span class="chevron">▶</span>
+      </div>
+      <div class="upload-section-body">
+        <div style="margin-bottom:10px">
+          <div style="font-size:11px;color:#22c55e;margin-bottom:6px"><b>📦 Restock Inventory (최신판)</b> — Fulfillment → Restock Inventory</div>
+          <div class="drop-zone" id="dz-restock" ondragover="event.preventDefault()" ondrop="event.preventDefault();handleFilesFor(event.dataTransfer.files,'restock')" onclick="this.querySelector('input').click()">
+            <span id="restock-status">📂 Restock CSV/TXT 드래그 또는 클릭</span>
+            <input type="file" accept=".csv,.txt,.tsv,.xlsx" style="display:none" onchange="handleFilesFor(this.files,'restock');this.value=''"/>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="font-size:11px;color:#a78bfa;margin-bottom:6px"><b>🗂️ Business Report by Parent ASIN</b> — Reports → Business Reports → By Parent Item <span style="color:#64748b">（ASIN↔SKU 매핑용）</span></div>
+          <div class="drop-zone" id="dz-parent" ondragover="event.preventDefault()" ondrop="event.preventDefault();handleFilesFor(event.dataTransfer.files,'biz_parent_map')" onclick="this.querySelector('input').click()">
+            <span id="parent-status">📂 CSV 드래그 또는 클릭</span>
+            <input type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleFilesFor(this.files,'biz_parent_map');this.value=''"/>
+          </div>
+          <div id="parent-map-info" style="margin-top:4px;font-size:11px;color:#64748b"></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#22c55e;margin-bottom:4px"><b>📊 Business Report by Child ASIN (월별)</b></div>
+          <div class="batch-zone" id="batch-biz"
+            ondragover="event.preventDefault();this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');batchUpload(event.dataTransfer.files,'biz')"
+            onclick="document.getElementById('batch-input-biz').click()">
+            <div style="font-size:20px;margin-bottom:4px">📂</div>
+            <div style="font-weight:600;color:#e2e8f0;font-size:12px">여러 달 파일 한번에 업로드</div>
+            <div style="color:#64748b;font-size:11px;margin-top:3px">Ctrl+클릭으로 여러 파일 선택 · 파일명에서 월 자동 감지</div>
+            <input type="file" id="batch-input-biz" accept=".csv,.xlsx,.xls" multiple style="display:none" onchange="batchUpload(this.files,'biz');this.value=''"/>
+          </div>
+          <div id="batch-result-biz" class="batch-result"></div>
+          <div style="font-size:11px;color:#64748b;margin:6px 0 4px">또는 특정 월 선택:</div>
+          <div id="month-grid-biz" class="month-upload-grid"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+            <label class="label" style="margin:0;white-space:nowrap">이전 기간:</label>
+            <select class="inp" id="biz-older-month" style="width:120px"></select>
+            <div class="drop-zone" style="flex:1;padding:7px;margin:0" ondragover="event.preventDefault()" ondrop="event.preventDefault();handleFilesForMonth(event.dataTransfer.files,'biz',$('biz-older-month').value)" onclick="this.querySelector('input').click()">
+              <span style="font-size:11px">📂 선택 월 업로드</span>
+              <input type="file" accept=".csv,.xlsx,.xls" multiple style="display:none" onchange="batchUpload(this.files,'biz',$('biz-older-month').value);this.value=''"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-section" id="usec-pay">
+      <div class="upload-section-header" onclick="toggleUploadSection('usec-pay')">
+        <span>💰 수익분석 탭</span><span class="chevron">▶</span>
+      </div>
+      <div class="upload-section-body">
+        <div style="margin-bottom:10px">
+          <div style="font-size:11px;color:#22c55e;margin-bottom:4px"><b>💳 Payment PDF (월별)</b></div>
+          <div class="batch-zone" id="batch-pay"
+            ondragover="event.preventDefault();this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');batchUpload(event.dataTransfer.files,'payment')"
+            onclick="document.getElementById('batch-input-pay').click()">
+            <div style="font-size:20px;margin-bottom:4px">📂</div>
+            <div style="font-weight:600;color:#e2e8f0;font-size:12px">여러 달 PDF 한번에 업로드</div>
+            <div style="color:#64748b;font-size:11px;margin-top:3px">Ctrl+클릭으로 여러 파일 선택 · PDF 내부 날짜 자동 감지</div>
+            <input type="file" id="batch-input-pay" accept=".pdf" multiple style="display:none" onchange="batchUpload(this.files,'payment');this.value=''"/>
+          </div>
+          <div id="batch-result-pay" class="batch-result"></div>
+          <div style="font-size:11px;color:#64748b;margin:6px 0 4px">또는 특정 월 선택:</div>
+          <div id="month-grid-pay" class="month-upload-grid"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+            <label class="label" style="margin:0;white-space:nowrap">이전 기간:</label>
+            <select class="inp" id="pay-older-month" style="width:120px"></select>
+            <div class="drop-zone" style="flex:1;padding:7px;margin:0" ondragover="event.preventDefault()" ondrop="event.preventDefault();batchUpload(event.dataTransfer.files,'payment',$('pay-older-month').value)" onclick="this.querySelector('input').click()">
+              <span style="font-size:11px">📂 선택 월 PDF</span>
+              <input type="file" accept=".pdf" multiple style="display:none" onchange="batchUpload(this.files,'payment',$('pay-older-month').value);this.value=''"/>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="font-size:11px;color:#f59e0b;margin-bottom:4px"><b>🏭 생산발주 Order (월별)</b></div>
+          <div class="batch-zone" id="batch-cogs"
+            ondragover="event.preventDefault();this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');batchUpload(event.dataTransfer.files,'cogs')"
+            onclick="document.getElementById('batch-input-cogs').click()">
+            <div style="font-size:20px;margin-bottom:4px">📂</div>
+            <div style="font-weight:600;color:#e2e8f0;font-size:12px">여러 달 파일 한번에 업로드</div>
+            <div style="color:#64748b;font-size:11px;margin-top:3px">Ctrl+클릭으로 여러 파일 선택 · 파일명에서 월 자동 감지</div>
+            <input type="file" id="batch-input-cogs" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="batchUpload(this.files,'cogs');this.value=''"/>
+          </div>
+          <div id="batch-result-cogs" class="batch-result"></div>
+          <div style="font-size:11px;color:#64748b;margin:6px 0 4px">또는 특정 월 선택:</div>
+          <div id="month-grid-cogs" class="month-upload-grid"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+            <label class="label" style="margin:0;white-space:nowrap">이전 기간:</label>
+            <select class="inp" id="cogs-older-month" style="width:120px"></select>
+            <div class="drop-zone" style="flex:1;padding:7px;margin:0" ondragover="event.preventDefault()" ondrop="event.preventDefault();batchUpload(event.dataTransfer.files,'cogs',$('cogs-older-month').value)" onclick="this.querySelector('input').click()">
+              <span style="font-size:11px">📂 선택 월 XLSX</span>
+              <input type="file" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="batchUpload(this.files,'cogs',$('cogs-older-month').value);this.value=''"/>
+            </div>
+          </div>
+          <div style="margin-top:6px;font-size:11px;color:#64748b">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="mark-cogs-production" style="accent-color:#06b6d4"/>
+              🏭 이 파일은 <b style="color:#06b6d4">현재 생산중</b>인 발주서 (재고관리에 반영)
+            </label>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#06b6d4;margin-bottom:4px"><b>🚢 배송비 Invoice PDF (월별)</b></div>
+          <div class="batch-zone" id="batch-ship"
+            ondragover="event.preventDefault();this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');batchUpload(event.dataTransfer.files,'shipping')"
+            onclick="document.getElementById('batch-input-ship').click()">
+            <div style="font-size:20px;margin-bottom:4px">📂</div>
+            <div style="font-weight:600;color:#e2e8f0;font-size:12px">여러 달 PDF 한번에 업로드</div>
+            <div style="color:#64748b;font-size:11px;margin-top:3px">Ctrl+클릭으로 여러 파일 선택</div>
+            <input type="file" id="batch-input-ship" accept=".pdf" multiple style="display:none" onchange="batchUpload(this.files,'shipping');this.value=''"/>
+          </div>
+          <div id="batch-result-ship" class="batch-result"></div>
+          <div style="font-size:11px;color:#64748b;margin:6px 0 4px">또는 특정 월 선택:</div>
+          <div id="month-grid-ship" class="month-upload-grid"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+            <label class="label" style="margin:0;white-space:nowrap">이전 기간:</label>
+            <select class="inp" id="ship-older-month" style="width:120px"></select>
+            <div class="drop-zone" style="flex:1;padding:7px;margin:0" ondragover="event.preventDefault()" ondrop="event.preventDefault();batchUpload(event.dataTransfer.files,'shipping',$('ship-older-month').value)" onclick="this.querySelector('input').click()">
+              <span style="font-size:11px">📂 선택 월 PDF</span>
+              <input type="file" accept=".pdf" multiple style="display:none" onchange="batchUpload(this.files,'shipping',$('ship-older-month').value);this.value=''"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-section" id="usec-inv">
+      <div class="upload-section-header" onclick="toggleUploadSection('usec-inv')">
+        <span>🏭 재고관리 탭</span><span class="chevron">▶</span>
+      </div>
+      <div class="upload-section-body">
+        <div style="font-size:11px;color:#64748b;margin-bottom:6px">📦 Restock Inventory (대시보드에서 이미 업로드한 경우 필수 아님)</div>
+        <div class="drop-zone" id="dz-restock2" ondragover="event.preventDefault()" ondrop="event.preventDefault();handleFilesFor(event.dataTransfer.files,'restock')" onclick="this.querySelector('input').click()">
+          <span id="restock2-status">📂 Restock CSV/TXT (선택사항)</span>
+          <input type="file" accept=".csv,.txt,.tsv,.xlsx" style="display:none" onchange="handleFilesFor(this.files,'restock');this.value=''"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-section" id="usec-ads">
+      <div class="upload-section-header" onclick="toggleUploadSection('usec-ads')">
+        <span>📢 광고최적화 탭</span><span class="chevron">▶</span>
+      </div>
+      <div class="upload-section-body">
+        <div style="font-size:11px;color:#22c55e;margin-bottom:4px"><b>📢 광고보고서 (월별)</b> — Advertising → Sponsored Products → Search Term Report</div>
+        <div class="batch-zone" id="batch-ads"
+          ondragover="event.preventDefault();this.classList.add('drag-over')"
+          ondragleave="this.classList.remove('drag-over')"
+          ondrop="event.preventDefault();this.classList.remove('drag-over');batchUpload(event.dataTransfer.files,'ads')"
+          onclick="document.getElementById('batch-input-ads').click()">
+          <div style="font-size:20px;margin-bottom:4px">📂</div>
+          <div style="font-weight:600;color:#e2e8f0;font-size:12px">여러 달 광고보고서 한번에 업로드</div>
+          <div style="color:#64748b;font-size:11px;margin-top:3px">Ctrl+클릭으로 여러 파일 선택 · 파일명에서 월 자동 감지</div>
+          <input type="file" id="batch-input-ads" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="batchUpload(this.files,'ads');this.value=''"/>
+        </div>
+        <div id="batch-result-ads" class="batch-result"></div>
+        <div style="font-size:11px;color:#64748b;margin:6px 0 4px">또는 특정 월 선택:</div>
+        <div id="month-grid-ads" class="month-upload-grid"></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <label class="label" style="margin:0;white-space:nowrap">이전 기간:</label>
+          <select class="inp" id="ads-older-month" style="width:120px"></select>
+          <div class="drop-zone" style="flex:1;padding:7px;margin:0" ondragover="event.preventDefault()" ondrop="event.preventDefault();batchUpload(event.dataTransfer.files,'ads',$('ads-older-month').value)" onclick="this.querySelector('input').click()">
+            <span style="font-size:11px">📂 선택 월 XLSX</span>
+            <input type="file" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="batchUpload(this.files,'ads',$('ads-older-month').value);this.value=''"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid #1e2340;padding-top:10px;margin-top:6px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:11px;color:#64748b;font-weight:600">📋 업로드 로그</span>
+        <button onclick="clearAllLogs()" style="background:none;border:1px solid #ef444455;color:#ef4444;border-radius:5px;padding:2px 8px;cursor:pointer;font-size:10px">전체 로그 삭제</button>
+      </div>
+      <div id="ul-log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ PDF.js worker 설정 ═══
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='';}
+(function(){const ow=console.warn;console.warn=function(){if(arguments[0]&&String(arguments[0]).includes('fake worker'))return;ow.apply(console,arguments);};})();
+
+// ═══ 상태 ═══
+const NOW=new Date();
+const THIS_YM=NOW.getFullYear()+'-'+String(NOW.getMonth()+1).padStart(2,'0');
+let S={
+  months:{},
+  inventory:[],
+  skuMap:{},
+  apiKey:'',
+  adsData:{},
+  adsRawRows:{},
+  uploadStatus:{},
+  productionOrders:{},
+  parentAsinMap:{},      // {PARENT_ASIN.toUpperCase() → {parentAsin, sku, title}}  ← Business Report by Parent
+  childToParentMap:{},   // {CHILD_ASIN.toUpperCase()  → PARENT_ASIN.toUpperCase()} ← Business Report by Child (Parent ASIN 컬럼)
+  dashFilter:'all',
+  payFilter:'all',
+  invFilter:new Set(['all']),
+  invSort:{col:'urgency',asc:true},
+  adsView:'keyword',
+  adsSort:{col:'spend',asc:false},
+  dashView:'child',
+  dashSort:{col:'rev',asc:false}
+};
+try{S.apiKey=localStorage.getItem('amz_api_key')||'';}catch(e){}
+
+// ═══ 유틸 ═══
+const $=id=>document.getElementById(id);
+const pM=s=>+(String(s||0).replace(/[$,\s]/g,''))||0;
+const pN=s=>+(String(s||0).replace(/[,\s]/g,''))||0;
+const nH=h=>String(h||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fmt=n=>'$'+Math.round(Math.abs(n)).toLocaleString();
+const PAL=['#6366f1','#22c55e','#f59e0b','#06b6d4','#ec4899','#8b5cf6','#10b981','#f97316','#3b82f6','#e11d48'];
+let charts={};
+function mkC(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg);}
+function findC(hdrs,pats){
+  for(const p of pats){const f=hdrs.find(h=>nH(h)===nH(p));if(f)return f;}
+  for(const p of pats){const f=hdrs.find(h=>nH(h).includes(nH(p)));if(f)return f;}
+  return null;
+}
+function ensureM(ym){if(!S.months[ym])S.months[ym]={orders:[],payments:null,cogs:null,shipping:null};}
+
+// ═══ 월 목록 생성 ═══
+function getRecentMonths(n=12){
+  const ms=[];
+  for(let i=0;i<n;i++){
+    const d=new Date(NOW.getFullYear(),NOW.getMonth()-i,1);
+    ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+  }
+  return ms;
+}
+function getOlderMonths(){
+  const ms=[];
+  for(let i=12;i<36;i++){
+    const d=new Date(NOW.getFullYear(),NOW.getMonth()-i,1);
+    ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+  }
+  return ms;
+}
+
+// ═══ 업로드 UI 초기화 ═══
+function initUploadUI(){
+  const recent=getRecentMonths();
+  const older=getOlderMonths();
+  const types=[
+    {id:'biz',label:'📊',accept:'.csv,.xlsx,.xls',fileType:'biz'},
+    {id:'pay',label:'💳',accept:'.pdf',fileType:'payment'},
+    {id:'cogs',label:'🏭',accept:'.xlsx,.xls,.csv',fileType:'cogs'},
+    {id:'ship',label:'🚢',accept:'.pdf',fileType:'shipping'},
+    {id:'ads',label:'📢',accept:'.xlsx,.xls,.csv',fileType:'ads'}
+  ];
+  types.forEach(t=>{
+    const grid=$('month-grid-'+t.id);
+    if(!grid)return;
+    grid.innerHTML=recent.map(ym=>{
+      const uploaded=S.uploadStatus[t.fileType+'_'+ym];
+      return`<div class="month-upload-btn${uploaded?' uploaded':''}" id="mbtn-${t.id}-${ym}">
+        ${uploaded?'✅':'📂'} ${ym}
+        ${uploaded?`<button onclick="event.stopPropagation();removeUploadedData('${t.fileType}','${ym}')" style="position:absolute;top:1px;right:2px;background:none;border:none;color:#ef4444;cursor:pointer;font-size:10px;z-index:5" title="삭제">✕</button>`:''}
+        <input type="file" accept="${t.accept}" onchange="handleFilesForMonth(this.files,'${t.fileType}','${ym}');this.value=''"/>
+      </div>`;
+    }).join('');
+    const olderSel=$(`${t.id}-older-month`);
+    if(olderSel){
+      olderSel.innerHTML=older.map(ym=>`<option value="${ym}">${ym}</option>`).join('');
+    }
+  });
+}
+
+function markUploaded(type,ym){
+  S.uploadStatus[type+'_'+ym]=true;
+  const typeMap={biz:'biz',payment:'pay',cogs:'cogs',shipping:'ship',ads:'ads'};
+  const btnId='mbtn-'+(typeMap[type]||type)+'-'+ym;
+  const btn=$(btnId);
+  if(btn){btn.classList.add('uploaded');btn.innerHTML=btn.innerHTML.replace(/📂|📊|💳|🏭|🚢|📢/,'✅');}
+}
+
+function toggleUploadSection(id){$(id).classList.toggle('open');}
+
+// ═══ 업로드 데이터 삭제 ═══
+function removeUploadedData(type,ym){
+  if(!confirm(`${ym} 의 ${type} 데이터를 삭제하시겠습니까?`))return;
+  delete S.uploadStatus[type+'_'+ym];
+  if(type==='biz'||type==='orders'){if(S.months[ym])S.months[ym].orders=[];}
+  if(type==='payment'){if(S.months[ym])S.months[ym].payments=null;}
+  if(type==='cogs'){if(S.months[ym])S.months[ym].cogs=null;delete S.productionOrders[ym];}
+  if(type==='shipping'){if(S.months[ym])S.months[ym].shipping=null;}
+  if(type==='ads'){delete S.adsData[ym];delete S.adsRawRows[ym];}
+  if(type==='parent_map'){S.parentAsinMap={};S.childToParentMap={};delete S.months['parent'];}
+  // 월 데이터가 모두 비었으면 삭제
+  if(S.months[ym]){const m=S.months[ym];if(!m.payments&&!m.cogs&&!m.shipping&&!m.orders?.length)delete S.months[ym];}
+  initUploadUI();renderDash();renderPay();renderInv();updateMetrics();updateAdsFilters();renderAdsInsights();
+  checkDataBadge();
+  scheduleSave(); // ★ 삭제 후 저장
+}
+
+// ═══ 대시보드 뷰/정렬 ═══
+function setDashView(v){
+  S.dashView=v;
+  document.querySelectorAll('#page-dash .filter-bar').forEach(bar=>{
+    bar.querySelectorAll('.btn-s').forEach(b=>{
+      if(b.textContent.includes('Child')||b.textContent.includes('Parent')){
+        b.classList.toggle('active',b.textContent.includes(v==='child'?'Child':'Parent'));
+      }
+    });
+  });
+  // 테이블 헤더 라벨 동적 변경
+  const skuTh=$('th-sku-label');const asinTh=$('th-asin-label');
+  if(skuTh)skuTh.textContent=v==='parent'?'Parent SKU (Merchant SKU)':'Merchant SKU';
+  if(asinTh)asinTh.textContent=v==='parent'?'구성 SKU':'ASIN';
+  renderDash();
+}
+function sortDash(col){
+  if(col==='#')col='rev';
+  if(S.dashSort.col===col)S.dashSort.asc=!S.dashSort.asc;
+  else{S.dashSort.col=col;S.dashSort.asc=col==='sku'||col==='asin';}
+  renderDash();
+}
+function sortAdsInsights(col){
+  if(S.adsSort.col===col)S.adsSort.asc=!S.adsSort.asc;
+  else{S.adsSort.col=col;S.adsSort.asc=false;}
+  renderAdsInsights();
+}
+
+// ═══ Parent SKU 그룹핑 ═══
+// Child ASIN → (childToParentMap) → Parent ASIN → (parentAsinMap) → Parent Merchant SKU
+function getParentSkuForItem(item){
+  const childAsinU=(item.asin||'').toUpperCase();
+  const hasParentMap=Object.keys(S.parentAsinMap).length>0;
+  const hasChildMap=Object.keys(S.childToParentMap).length>0;
+
+  if(hasChildMap&&childAsinU){
+    const parentAsinU=S.childToParentMap[childAsinU];
+    if(parentAsinU&&hasParentMap&&S.parentAsinMap[parentAsinU]){
+      return S.parentAsinMap[parentAsinU].sku; // ★ 정확한 Parent Merchant SKU
+    }
+    if(parentAsinU){
+      // childToParentMap은 있지만 parentAsinMap 없음 → Parent ASIN 그대로 사용
+      return 'Parent:'+parentAsinU.slice(0,10);
+    }
+  }
+
+  // parentAsin 필드가 직접 저장된 경우 (parseBizChild에서 저장)
+  if(item.parentAsin&&hasParentMap){
+    const pU=item.parentAsin.toUpperCase();
+    if(S.parentAsinMap[pU])return S.parentAsinMap[pU].sku;
+  }
+
+  // Fallback: 이름 기반 공통 단어 추출 (parentAsinMap 없을 때)
+  return null; // null이면 caller에서 처리
+}
+
+function groupByParent(skus){
+  const hasParentMap=Object.keys(S.parentAsinMap).length>0;
+  const hasChildMap=Object.keys(S.childToParentMap).length>0;
+  const groups={};
+
+  skus.forEach(s=>{
+    let parentKey=getParentSkuForItem(s);
+    if(!parentKey){
+      // parentAsinMap/childToParentMap 없으면 이름 기반 그룹핑
+      parentKey=hasParentMap||hasChildMap
+        ? s.sku  // 매핑은 있는데 이 SKU에 해당 없음 → 단독 그룹
+        : findParentKey(s.sku,skus.map(x=>x.sku));
+    }
+
+    if(!groups[parentKey])groups[parentKey]={
+      sku:parentKey,asin:'(Parent Group)',rev:0,units:0,profit:0,
+      children:[],amzFee:0,adCost:0,skuCogs:0,shipCost:0,childSkus:[]
+    };
+    const g=groups[parentKey];
+    g.rev+=s.rev;g.units+=s.units;g.profit+=s.profit||0;
+    g.amzFee+=(s.amzFee||0);g.adCost+=(s.adCost||0);
+    g.skuCogs+=(s.skuCogs||0);g.shipCost+=(s.shipCost||0);
+    g.children.push(s);g.childSkus.push(s.sku);
+  });
+
+  // ★ parentAsinMap이 있는 경우, 매핑된 그룹만 보여줌 (매핑 안 된 Child는 단독으로)
+  return Object.values(groups).map(g=>({
+    ...g,avgPrice:g.units>0?+(g.rev/g.units).toFixed(2):0,
+    margin:g.rev>0?((g.profit/g.rev)*100).toFixed(1):'0',
+    childCount:g.children.length
+  })).sort((a,b)=>b.rev-a.rev);
+}
+
+function findParentKey(sku,allSkus){
+  const words=sku.split(/[\s\-_]+/).filter(w=>w.length>1);
+  if(words.length<=1)return sku;
+  let bestGroup=sku;let bestCount=0;
+  for(let len=words.length-1;len>=1;len--){
+    for(let start=0;start<=words.length-len;start++){
+      const sub=words.slice(start,start+len).join(' ');
+      if(sub.length<3)continue;
+      const matches=allSkus.filter(s=>s!==sku&&s.includes(sub));
+      if(matches.length>bestCount){bestCount=matches.length;bestGroup=sub;}
+    }
+    if(bestCount>0)break;
+  }
+  return bestCount>0?bestGroup:sku;
+}
+
+// ═══ Business Report by Parent ASIN 파서 ═══
+// ★ Parent ASIN = Child들의 묶음 껍데기. 매출은 절대 사용 안 함. 매핑 전용.
+// 저장: parentAsinMap[PARENT_ASIN_UPPER] = {parentAsin, sku, title}
+function parseBizParentMap(rows){
+  const hdr=Object.keys(rows[0]);const C=ps=>findC(hdr,ps);
+  const paC=C(['(Parent) ASIN','Parent ASIN','parentasin']);
+  const mskuC=C(['Merchant SKU','merchant sku','seller sku','Seller SKU']);
+  const ttC=C(['Title','title','Product Name']);
+  if(!paC)return null;
+  const map={};
+  rows.forEach(r=>{
+    const pa=(r[paC]||'').trim();if(!pa)return;
+    const msku=mskuC?(r[mskuC]||'').trim():'';
+    const title=ttC?(r[ttC]||'').slice(0,60):'';
+    // ★ 키: PARENT ASIN 대문자. 값: {parentAsin, sku(=Merchant SKU), title}
+    map[pa.toUpperCase()]={parentAsin:pa,sku:msku||pa,title};
+  });
+  return{map};  // ★ orderData 없음 — 절대 매출로 사용 금지
+}
+
+// toMerchantSku: Child ASIN → Merchant SKU 변환
+// ★ parentAsinMap은 Parent ASIN용이므로 여기서 조회하지 않음
+function toMerchantSku(rawSku,rawAsin){
+  const s=String(rawSku||'').trim();
+  const a=String(rawAsin||'').trim();
+  const sU=s.toUpperCase();const aU=a.toUpperCase();
+  // 1순위: Restock 데이터로 Child ASIN → Merchant SKU
+  if(S.inventory.length){
+    for(const key of [aU,sU]){
+      if(!key)continue;
+      const found=S.inventory.find(i=>i.asin.trim().toUpperCase()===key);
+      if(found)return found.sku;
+    }
+    const bySku=S.inventory.find(i=>i.sku.trim().toUpperCase()===sU);
+    if(bySku)return bySku.sku;
+  }
+  return s||a||'-';
+}
+function getAsinForSku(sku){
+  const s=String(sku).trim().toUpperCase();
+  const item=S.inventory.find(i=>i.sku.trim().toUpperCase()===s);
+  return item?item.asin:S.skuMap[sku]||'-';
+}
+
+// ═══ 파서들 ═══
+
+function parseRestock(rows){
+  const hdr=Object.keys(rows[0]);const C=ps=>findC(hdr,ps);
+  const skuC=C(['Merchant SKU','merchant sku','sku']);const asnC=C(['ASIN','asin']);
+  const nmC=C(['Product Name','product name']);const availC=C(['Available','available']);
+  const u30C=C(['Units Sold Last 30 Days','units sold last 30 days']);
+  const dosC=C(['Total Days of Supply','Days of Supply','days of supply']);
+  const rqC=C(['Recommended replenishment qty','recommended replenishment qty']);
+  const inbdC=C(['Inbound','inbound']);const alertC=C(['Alert','alert']);
+  const priceC=C(['Your price','your price','Price','price']);
+  if(!availC&&!C(['Total Units']))return null;
+  const map={};
+  const inv=rows.filter(r=>pN(r[availC])>0||pN(r[u30C])>0||pN(r[rqC])>0).map(row=>{
+    const sku=(row[skuC]||row[asnC]||'-').trim();
+    const asin=(row[asnC]||'-').trim();
+    if(sku!=='-'&&asin!=='-'){map[sku]=asin;map[asin]=sku;}
+    const cur=pN(row[availC]);const u30=pN(row[u30C]);
+    const ds=+(Math.max(u30,0.1)/30).toFixed(2);const amzDos=pN(row[dosC]);const amzRq=pN(row[rqC]);
+    const inbd=pN(row[inbdC]);
+    const price=pM(row[priceC])||0;
+    const flt=+($('inv-flt')?.value)||35;const slt=+($('inv-slt')?.value)||20;
+    const opt=Math.round(ds*90);const dl=amzDos>0?amzDos:Math.round(cur/Math.max(ds,0.01));
+    const rawRq=amzRq>0?amzRq:Math.max(0,opt-cur);
+    const rq=Math.ceil(rawRq/100)*100; // 최소 100개 단위
+    const al=(row[alertC]||'').toLowerCase();
+    const urg=al.includes('reorder')||dl<(flt+slt)?'🔴 긴급':al.includes('low')||dl<(flt+slt+30)?'🟡 주의':'🟢 정상';
+    const od=new Date();od.setDate(od.getDate()+Math.max(0,dl-flt-slt-7));
+    // 발주일: 최초 주문추천날짜 기준 1달
+    const orderMonth=new Date(od);orderMonth.setMonth(orderMonth.getMonth());
+    const orderDateStr=rq>0?orderMonth.toLocaleDateString('ko-KR'):'-';
+    // 과잉재고: 90일 이상 재고 보유
+    const isOverstock=dl>180&&cur>opt*2;
+    return{sku,asin,name:(row[nmC]||'-').slice(0,45),cur,inbd,dailySales:ds,flt,slt,optimal:opt,daysLeft:dl,amzRq,reorderQty:rq,urgency:urg,orderDate:orderDateStr,price,isOverstock,value:cur*price};
+  });
+  return{inv,map};
+}
+
+function parseOrders(rows){
+  if(!rows.length)return null;
+  const hdr=Object.keys(rows[0]);const C=ps=>findC(hdr,ps);
+  const skuC=C(['sku','seller-sku','seller sku','merchant-sku','merchant sku','Seller SKU','MSKU','listing-id','Listing ID','sellersku','merchantsku','product-id']);
+  const asnC=C(['asin','ASIN','product-asin']);
+  const qtyC=C(['quantity-purchased','quantity purchased','quantity','Quantity','qty','units','Units','units ordered','Units Ordered','unit-count','count','Count','qty-shipped','quantity-shipped','수량','order qty','Order QTY','TTL order quantity']);
+  const unitPC=C(['unit-price','unit price','Unit Price','price per unit','price-per-unit','단가']);
+  const totalPC=C(['item-price','item price','Item Price','total price','Total Price','product sales','subtotal','Subtotal']);
+  const genPC=C(['price','Price','amount','Amount','sales','Sales','revenue','Revenue','금액','total','Total']);
+  let priceC=unitPC||totalPC||genPC;
+  let isTotalPrice=!!totalPC&&!unitPC;
+  if(!priceC){
+    for(const h of hdr){
+      const samples=rows.slice(0,20).map(r=>String(r[h]||''));
+      if(samples.some(v=>/^\$?\d[\d,]*\.\d{2}$/.test(v.trim()))){priceC=h;break;}
+    }
+  }
+  if((!skuC&&!asnC)||!priceC)return null;
+  const map={};
+  rows.forEach(r=>{
+    const sku=String(r[skuC]||r[asnC]||'').trim();if(!sku)return;
+    const asin=String(r[asnC]||'').trim();
+    const qty=qtyC?pN(r[qtyC]):1;
+    const price=pM(r[priceC]);
+    const revenue=isTotalPrice?price:qty*price;
+    if(price<=0||revenue<=0)return;
+    if(!map[sku])map[sku]={sku,asin,qty:0,revenue:0};
+    map[sku].qty+=qty;map[sku].revenue+=revenue;
+    if(asin&&!map[sku].asin)map[sku].asin=asin;
+  });
+  return Object.values(map).filter(v=>v.revenue>0).sort((a,b)=>b.revenue-a.revenue).map(v=>({
+    sku:v.sku,asin:v.asin||'-',rev:Math.round(v.revenue),units:v.qty,avgPrice:v.qty>0?+(v.revenue/v.qty).toFixed(2):0
+  }));
+}
+
+function parseBizChild(rows){
+  const hdr=Object.keys(rows[0]);const C=ps=>findC(hdr,ps);
+  const caC=C(['(Child) ASIN','Child ASIN','childasin']);
+  const paC=C(['(Parent) ASIN','Parent ASIN','parentasin']); // ★ Child 리포트에도 Parent ASIN 컬럼 있음
+  const rvC=C(['Ordered Product Sales','ordered product sales']);
+  const unC=C(['Units Ordered','units ordered']);
+  const ttC=C(['Title','title']);
+  if(!caC||!rvC)return null;
+  const map={};
+  rows.forEach(r=>{
+    const childAsin=(r[caC]||'').trim();if(!childAsin)return;
+    const parentAsin=paC?(r[paC]||'').trim():'';
+    const rev=pM(r[rvC]);const units=pN(r[unC]);
+    // ★ Child→Parent ASIN 매핑 저장 (나중에 Parent 뷰에서 그룹핑에 사용)
+    if(childAsin&&parentAsin){
+      S.childToParentMap[childAsin.toUpperCase()]=parentAsin.toUpperCase();
+    }
+    const msku=toMerchantSku(childAsin,childAsin);
+    if(!map[msku])map[msku]={sku:msku,asin:childAsin,parentAsin,name:(r[ttC]||msku).slice(0,45),rev:0,units:0};
+    map[msku].rev+=rev;map[msku].units+=units;
+    if(childAsin&&!map[msku].asin)map[msku].asin=childAsin;
+  });
+  return Object.values(map).filter(v=>v.rev>0).sort((a,b)=>b.rev-a.rev).map(v=>({
+    ...v,rev:Math.round(v.rev),avgPrice:v.units>0?+(v.rev/v.units).toFixed(2):0
+  }));
+}
+
+function parseBizParent(rows){
+  const hdr=Object.keys(rows[0]);const C=ps=>findC(hdr,ps);
+  const paC=C(['(Parent) ASIN','Parent ASIN']);
+  // Business Report by Parent may include Merchant SKU column
+  const mskuC=C(['Merchant SKU','merchant sku','seller sku','Seller SKU','sku']);
+  const rvC=C(['Ordered Product Sales','ordered product sales']);
+  const unC=C(['Units Ordered','units ordered']);
+  const ttC=C(['Title','title','Product Name']);
+  if(!paC||!rvC)return null;
+  const map={};
+  rows.forEach(r=>{
+    const pa=(r[paC]||'').trim();if(!pa)return;
+    const msku=mskuC?(r[mskuC]||'').trim():'';
+    const key=msku||pa; // group by Merchant SKU if available, else by Parent ASIN
+    if(!map[key])map[key]={sku:msku||pa,asin:pa,name:(r[ttC]||msku||pa).slice(0,45),rev:0,units:0};
+    map[key].rev+=pM(r[rvC]);map[key].units+=pN(r[unC]);
+    // keep Merchant SKU if found mid-iteration
+    if(msku&&!map[key].sku)map[key].sku=msku;
+  });
+  return Object.values(map).filter(p=>p.rev>0).sort((a,b)=>b.rev-a.rev).map(p=>({
+    sku:p.sku,asin:p.asin,rev:Math.round(p.rev),units:p.units,avgPrice:p.units>0?+(p.rev/p.units).toFixed(2):0
+  }));
+}
+
+function parseAds(rows){
+  const hdr=Object.keys(rows[0]);const C=ps=>findC(hdr,ps);
+  const spC=C(['Spend','spend','Cost']);if(!spC)return null;
+  const campC=C(['Campaign Name','Campaign Name (Informational only)','Campaign']);
+  const impC=C(['Impressions','impressions']);
+  const clkC=C(['Clicks','clicks']);
+  const slC=C(['7 Day Total Sales ($)','14 Day Total Sales ($)','Sales','Attributed Sales','Total Advertising Sales (USD)']);
+  const orC=C(['7 Day Total Orders (#)','14 Day Total Orders (#)','Orders','Total Orders']);
+  const kwC=C(['Customer Search Term','Search Term','Keyword','Targeting']);
+  const portfolioC=C(['Portfolio name','Portfolio Name','Portfolio']);
+  const skuC=C(['Advertised SKU','Advertised ASIN','SKU']);
+  const matchC=C(['Match Type','Match type']);
+
+  let tSp=0,tSl=0,tIm=0,tCl=0,tOr=0;
+  // Store cleaned rows for re-aggregation on filter
+  const cleanRows=[];
+  rows.forEach(r=>{
+    const sp=pM(r[spC]);
+    const sl=pM(r[slC]);
+    const im=pN(r[impC]);
+    const cl=pN(r[clkC]);
+    const or=pN(r[orC]);
+    if(sp===0&&sl===0&&im===0)return; // skip empty rows
+    const kw=kwC?String(r[kwC]||'').trim():'';
+    const camp=campC?String(r[campC]||'').trim():'Unknown';
+    const portfolio=portfolioC?String(r[portfolioC]||'').trim():'';
+    const sku=skuC?String(r[skuC]||'').trim():'';
+    const match=matchC?String(r[matchC]||'').trim():'';
+    tSp+=sp;tSl+=sl;tIm+=im;tCl+=cl;tOr+=or;
+    cleanRows.push({sp,sl,im,cl,or,kw,camp,portfolio,sku,match});
+  });
+
+  // Pre-compute campaigns + keywords for the full (unfiltered) dataset
+  const kws={};const camps={};
+  cleanRows.forEach(r=>{
+    const {sp,sl,im,cl,or,kw,camp,portfolio,sku}=r;
+    // Group keywords by keyword+campaign to avoid cross-campaign merge
+    if(kw&&kw!=='--'&&kw!==''&&kw!=='N/A'){
+      const compKey=`${kw}|||${camp}`;
+      if(!kws[compKey])kws[compKey]={keyword:kw,spend:0,sales:0,clicks:0,orders:0,impressions:0,campaign:camp,portfolio,sku};
+      kws[compKey].spend+=sp;kws[compKey].sales+=sl;kws[compKey].clicks+=cl;kws[compKey].orders+=or;kws[compKey].impressions+=im;
+    }
+    if(camp){
+      if(!camps[camp])camps[camp]={name:camp,spend:0,sales:0,clicks:0,orders:0,impressions:0,portfolio};
+      camps[camp].spend+=sp;camps[camp].sales+=sl;camps[camp].clicks+=cl;camps[camp].orders+=or;camps[camp].impressions+=im;
+    }
+  });
+
+  return{
+    spend:tSp,sales:tSl,impressions:tIm,clicks:tCl,orders:tOr,
+    acos:tSl>0?(tSp/tSl*100).toFixed(1):'0',
+    kwCount:Object.keys(kws).length,
+    keywords:Object.values(kws).sort((a,b)=>b.sales-a.sales),
+    campaigns:Object.values(camps).sort((a,b)=>b.spend-a.spend),
+    rawRows:cleanRows  // ★ store for accurate re-aggregation on filter
+  };
+}
+
+async function parsePDF(file){
+  if(!window.pdfjsLib)return null;
+  pdfjsLib.GlobalWorkerOptions.workerSrc='';
+  let ab;try{ab=await file.arrayBuffer();}catch(e){return null;}
+  let pdf;try{pdf=await pdfjsLib.getDocument({data:new Uint8Array(ab)}).promise;}catch(e){return null;}
+  const items=[];
+  for(let pg=1;pg<=pdf.numPages;pg++){
+    const page=await pdf.getPage(pg);const vp=page.getViewport({scale:1});
+    const tc=await page.getTextContent();
+    tc.items.forEach(it=>{const t=it.str.trim();if(t)items.push({t,x:Math.round(it.transform[4]),y:Math.round(vp.height-it.transform[5])});});
+  }
+  if(!items.length)return null;
+  const isNum=t=>/^-?\$?[\d,]+\.?\d*$/.test(t.replace(/[$,\s]/g,''))&&/\d/.test(t);
+  const toN=t=>parseFloat(t.replace(/[$,\s]/g,''));
+  const flat=items.map(i=>i.t).join(' ');
+  const pm=flat.match(/Account activity from ([A-Za-z]+ \d+,?\s*\d{4}).+?through ([A-Za-z]+ \d+,?\s*\d{4})/i);
+  const period=pm?`${pm[1].trim()} ~ ${pm[2].trim()}`:'기간 미상';
+  const MM={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+  const ymM=period.match(/([A-Za-z]+)\s+\d+,?\s*(\d{4})/);
+  const ym=ymM?`${ymM[2]}-${MM[ymM[1].toLowerCase().slice(0,3)]||'01'}`:THIS_YM;
+
+  const YTOL=18;
+  const numItems=items.filter(i=>{const v=i.t.replace(/[$,\s]/g,'');return /^-?\d+\.?\d*$/.test(v)&&/\d/.test(v);});
+  const incHdr=items.find(i=>i.t.trim()==='Income'&&items.some(j=>j.t==='Debits'&&Math.abs(j.y-i.y)<=30));
+  const expHdr=items.find(i=>i.t.trim()==='Expenses'&&items.some(j=>j.t==='Debits'&&Math.abs(j.y-i.y)<=30));
+  const pageMidX=expHdr&&incHdr?Math.round((incHdr.x+expHdr.x)/2):(expHdr?expHdr.x-50:450);
+  const leftNumMax=expHdr?expHdr.x-10:pageMidX+200;
+  const rightNumMin=incHdr?incHdr.x+80:pageMidX-200;
+
+  const findAmt=(inc,exc,type,side)=>{
+    const labels=items.filter(i=>{
+      const t=i.t.toLowerCase();
+      if(/^-?\$?[\d,]+\.?\d*$/.test(i.t.replace(/[$,\s]/g,'')))return false;
+      if(!inc.every(k=>t.includes(k.toLowerCase())))return false;
+      if(exc&&exc.length&&!exc.every(k=>!t.includes(k.toLowerCase())))return false;
+      if(side==='left'&&i.x>pageMidX)return false;
+      if(side==='right'&&i.x<pageMidX)return false;
+      return true;
+    });
+    for(const li of labels){
+      const row=numItems.filter(n=>{
+        if(Math.abs(n.y-li.y)>YTOL)return false;
+        if(side==='left'&&n.x>leftNumMax)return false;
+        if(side==='right'&&n.x<rightNumMin)return false;
+        return true;
+      }).sort((a,b)=>a.x-b.x);
+      if(!row.length)continue;
+      if(type==='credit'){const pos=row.filter(n=>toN(n.t)>0);if(pos.length)return Math.max(...pos.map(n=>toN(n.t)));}
+      else{const neg=row.filter(n=>toN(n.t)<0);if(neg.length)return Math.max(...neg.map(n=>Math.abs(toN(n.t))));if(row.length&&toN(row[0].t)>0)return toN(row[0].t);}
+    }
+    return 0;
+  };
+
+  let summaryIncome=0,summaryExpenses=0,summaryTransfers=0;
+  const incomeLabels=items.filter(i=>i.t.trim()==='Income'&&!items.some(j=>j.t.toLowerCase().includes('fba')&&Math.abs(j.y-i.y)<=5));
+  const expenseLabels=items.filter(i=>i.t.trim()==='Expenses');
+  const transferLabels=items.filter(i=>i.t.trim()==='Transfers');
+  for(const li of incomeLabels){const rn=numItems.filter(n=>Math.abs(n.y-li.y)<=YTOL).sort((a,b)=>b.x-a.x);if(rn.length){const v=toN(rn[0].t);if(v>1000){summaryIncome=Math.abs(v);break;}}}
+  for(const li of expenseLabels){const rn=numItems.filter(n=>Math.abs(n.y-li.y)<=YTOL).sort((a,b)=>b.x-a.x);if(rn.length){const v=toN(rn[0].t);if(Math.abs(v)>1000){summaryExpenses=Math.abs(v);break;}}}
+  for(const li of transferLabels){const rn=numItems.filter(n=>Math.abs(n.y-li.y)<=YTOL).sort((a,b)=>b.x-a.x);if(rn.length){const v=toN(rn[0].t);if(Math.abs(v)>100){summaryTransfers=Math.abs(v);break;}}}
+
+  const income=findAmt(['net sales, credits'],[],'credit')||findAmt(['income'],['fba','a-to'],'credit')||summaryIncome;
+  const expenses=findAmt(['net fees, including'],[],'debit')||findAmt(['expenses'],['fba','other','net','seller'],'debit')||summaryExpenses;
+  const transfers=findAmt(['transfers to bank account'],[],'debit')||findAmt(['transfers to bank'],[],'debit')||summaryTransfers;
+
+  const fbaSales=findAmt(['fba product sales'],['refund'],'credit','left');
+  const fbaRefunds=findAmt(['fba product sale refunds'],[],'debit','left');
+  const shippingCr=findAmt(['shipping credits'],['refund'],'credit','left');
+  const shippingRef=findAmt(['shipping credit refunds'],[],'debit','left');
+  const promoRebates=findAmt(['promotional rebates'],['refund'],'debit','left');
+  const promoRef=findAmt(['promotional rebate refunds'],[],'credit','left');
+  const invCredit=findAmt(['fba inventory credit'],[],'credit','left');
+  const fbaSelling=findAmt(['fba selling fees'],['refund','seller fulfilled'],'debit','right');
+  const sellingRef=findAmt(['selling fee refunds'],[],'credit','right');
+  const fbaTxFees=findAmt(['fba transaction fees'],['refund','other'],'debit','right');
+  const fbaTxRef=findAmt(['fba transaction fee refunds'],[],'credit','right');
+  const inboundFees=findAmt(['fba inventory and inbound'],[],'debit','right');
+  const serviceFees=findAmt(['service fees'],[],'debit','right');
+  const refundAdmin=findAmt(['refund administration fees'],[],'debit','right');
+  const advertising=findAmt(['cost of advertising'],[],'debit','right');
+  const adjustments=findAmt(['adjustments'],['amazon shipping','obligated','charge','proceeds'],'debit','right');
+  const liquidFees=findAmt(['liquidations fees'],[],'debit','right');
+
+  const inc=income||(fbaSales+shippingCr+invCredit+promoRef-fbaRefunds-shippingRef-promoRebates);
+  const exp=expenses||(fbaSelling+fbaTxFees+inboundFees+serviceFees+refundAdmin+advertising+liquidFees+adjustments-sellingRef-fbaTxRef);
+  const net=inc-exp;const mg=inc>0?((net/inc)*100).toFixed(1):0;
+  if(inc===0&&exp===0&&transfers===0)return null;
+
+  return{period,ym,income:inc,expenses:exp,netProfit:net,margin:mg,transfers,
+    fbaSales,fbaRefunds,shippingCr,shippingRef,promoRebates,promoRef,invCredit,
+    fbaSelling,sellingRef,fbaTxFees,fbaTxRef,inboundFees,serviceFees,refundAdmin,advertising,adjustments,liquidFees};
+}
+
+async function parseInvoicePDF(file){
+  if(!window.pdfjsLib)return null;
+  pdfjsLib.GlobalWorkerOptions.workerSrc='';
+  let ab;try{ab=await file.arrayBuffer();}catch(e){return null;}
+  let pdf;try{pdf=await pdfjsLib.getDocument({data:new Uint8Array(ab)}).promise;}catch(e){return null;}
+  const items=[];
+  for(let pg=1;pg<=pdf.numPages;pg++){
+    const page=await pdf.getPage(pg);const vp=page.getViewport({scale:1});
+    const tc=await page.getTextContent();
+    tc.items.forEach(it=>{const t=it.str.trim();if(t)items.push({t,x:Math.round(it.transform[4]),y:Math.round(vp.height-it.transform[5])});});
+  }
+  const flat=items.map(i=>i.t).join(' ');
+  if(!flat.match(/invoice/i))return null;
+  if(flat.match(/Account activity from/i)||flat.match(/seller central/i))return null;
+  const MM={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+  const invNoM=flat.match(/INVOICE\s*(?:No\.?|NUMBER|#)\s*([A-Z0-9\-]+)/i);
+  const invoiceNo=invNoM?invNoM[1]:'N/A';
+  const dateM=flat.match(/(?:INVOICE\s*DATE|DATE)\s*(\d{1,2})[\/\-]([A-Za-z]+)[\/\-](\d{4})/i)||flat.match(/(?:INVOICE\s*DATE|DATE)\s*([A-Za-z]+)\s+(\d{1,2}),?\s*(\d{4})/i);
+  let ym=THIS_YM;
+  if(dateM){const parts=[dateM[1],dateM[2],dateM[3]];const monthStr=parts.find(p=>/^[A-Za-z]+$/.test(p));const yearStr=parts.find(p=>/^\d{4}$/.test(p));if(monthStr&&yearStr){const mm=MM[monthStr.toLowerCase().slice(0,3)];if(mm)ym=yearStr+'-'+mm;}}
+  let total=0;
+  const isMonetary=t=>{const clean=t.replace(/[$,\s]/g,'');if(!/^\d+\.\d{2}$/.test(clean))return false;const v=parseFloat(clean);return v>0&&v<1000000;};
+  const toN=t=>parseFloat(t.replace(/[$,\s]/g,''));
+  const moneyItems=items.filter(i=>isMonetary(i.t));
+  for(const it of items){const m=it.t.match(/US\s*\$\s*([\d,]+\.\d{2})/);if(m){const v=parseFloat(m[1].replace(/,/g,''));if(v>total&&v<1000000)total=v;}}
+  if(!total){const usMatches=[...flat.matchAll(/US\s*\$?\s*([\d,]+\.\d{2})/gi)];for(const m of usMatches){const v=parseFloat(m[1].replace(/,/g,''));if(v>total&&v<1000000)total=v;}}
+  if(!total){const totalLabels=items.filter(i=>/^(TOTAL|Subtotal|Grand Total|Amount Due|Balance Due)/i.test(i.t));for(const li of totalLabels){const row=moneyItems.filter(n=>Math.abs(n.y-li.y)<=20).sort((a,b)=>b.x-a.x);if(row.length){const v=toN(row[0].t);if(v>0&&v>total)total=v;}}}
+  if(!total&&moneyItems.length)total=Math.max(...moneyItems.map(n=>toN(n.t)));
+  if(total<=0)return null;
+  let vendor='배송업체';
+  const topItems=items.filter(i=>i.y<150).map(i=>i.t).filter(t=>t.length>5&&!/invoice|date|no\.|bill/i.test(t));
+  if(topItems.length)vendor=topItems[0].slice(0,40);
+  return{invoiceNo,ym,total,vendor,date:dateM?dateM[0]:'',items:[],seaFreight:0,expressShipping:total};
+}
+
+// ═══ XLSX/CSV 읽기 ═══
+function xlsxToRows(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      try{
+        const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+        const isOrderSheet=(hdrs)=>{
+          const n=hdrs.map(h=>(h||'').toString().toLowerCase());
+          return n.some(h=>h.includes('sku')||h==='asin'||h.includes('listing'))&&n.some(h=>h.includes('price')||h.includes('sales')||h.includes('revenue')||h.includes('qty')||h.includes('quantity')||h.includes('units'));
+        };
+        for(const sn of wb.SheetNames){
+          const ws=wb.Sheets[sn];if(!ws['!ref'])continue;
+          let rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+          if(rows.length>0&&isOrderSheet(Object.keys(rows[0]))){res(rows);return;}
+          const range=XLSX.utils.decode_range(ws['!ref']);
+          for(let sr=1;sr<=Math.min(range.e.r,10);sr++){
+            rows=XLSX.utils.sheet_to_json(ws,{defval:'',range:sr});
+            if(rows.length>0&&isOrderSheet(Object.keys(rows[0]))){res(rows);return;}
+          }
+        }
+        res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}));
+      }catch(err){rej(err);}
+    };
+    r.onerror=rej;r.readAsArrayBuffer(file);
+  });
+}
+function csvToRows(file){
+  return new Promise((res,rej)=>{
+    Papa.parse(file,{header:true,skipEmptyLines:true,dynamicTyping:false,delimiter:'',delimitersToGuess:['\t',',',';'],complete:r=>res(r.data),error:rej});
+  });
+}
+
+function detectType(hdrs){
+  const n=hdrs.map(nH);
+  if(n.some(h=>h.includes('recommendedreplenishmentqty'))||(n.some(h=>h.includes('merchantsku'))&&n.some(h=>h.includes('available'))))return'restock';
+  if(n.some(h=>h.includes('childasin'))&&n.some(h=>h.includes('orderedproductsales')))return'biz_child';
+  // Parent ASIN + Merchant SKU → use as mapping source
+  if(n.some(h=>h.includes('parentasin'))&&n.some(h=>h.includes('merchantsku')))return'biz_parent_map';
+  if(n.some(h=>h.includes('parentasin'))&&n.some(h=>h.includes('orderedproductsales')))return'biz_parent';
+  if(n.some(h=>h.includes('spend'))&&n.some(h=>h.includes('impression')))return'ads';
+  if(n.some(h=>h.includes('campaignname')))return'ads';
+  return'auto';
+}
+
+// ═══ 파일명에서 월(YYYY-MM) 자동 감지 ═══
+function detectMonthFromFile(filename){
+  const n=filename.toLowerCase().replace(/[_\.]/g,' ');
+  const MONTHS={
+    january:'01',february:'02',march:'03',april:'04',may:'05',june:'06',
+    july:'07',august:'08',september:'09',october:'10',november:'11',december:'12',
+    jan:'01',feb:'02',mar:'03',apr:'04',jun:'06',jul:'07',aug:'08',
+    sep:'09',oct:'10',nov:'11',dec:'12'
+  };
+  // 패턴1: YYYY-MM / YYYY_MM / YYYYMM
+  let m=n.match(/\b(20\d{2})\s*[-]?\s*(0[1-9]|1[0-2])\b/);
+  if(m)return`${m[1]}-${m[2]}`;
+  // 패턴2: MM-YYYY / MM_YYYY
+  m=n.match(/\b(0[1-9]|1[0-2])\s*[-]\s*(20\d{2})\b/);
+  if(m)return`${m[2]}-${m[1]}`;
+  // 패턴3: 월 이름 + 연도 (예: march 2025, march2025)
+  for(const [name,num] of Object.entries(MONTHS)){
+    if(n.includes(name)){
+      const yr=n.match(/\b(20\d{2})\b/);
+      if(yr)return`${yr[1]}-${num}`;
+      // 연도 없으면 현재 연도
+      return`${NOW.getFullYear()}-${num}`;
+    }
+  }
+  // 패턴4: 6자리 숫자 YYYYMM
+  m=n.match(/\b(20\d{2})(0[1-9]|1[0-2])\b/);
+  if(m)return`${m[1]}-${m[2]}`;
+  return null;
+}
+
+// ═══ 다중 파일 배치 업로드 ═══
+async function batchUpload(files,type,forcedYm){
+  if(!files||!files.length)return;
+  const arr=Array.from(files);
+  const log=$('ul-log');
+  const resultEl=$(`batch-result-${type==='payment'?'pay':type==='shipping'?'ship':type}`);
+
+  // 진행 표시
+  if(resultEl){
+    resultEl.style.display='block';
+    resultEl.innerHTML=`<div style="color:#f59e0b;font-weight:600;margin-bottom:6px">⏳ ${arr.length}개 파일 처리 중...</div>`;
+  }
+
+  const results=[];
+  for(const f of arr){
+    // 월 감지: 강제 지정 > 파일명 자동감지
+    const detectedYm=forcedYm||detectMonthFromFile(f.name);
+    const ym=detectedYm||THIS_YM; // 감지 실패 시 현재 월 사용
+    const autoDetected=!forcedYm&&!!detectedYm;
+    const fallback=!forcedYm&&!detectedYm;
+
+    await handleFilesForMonth([f],type,ym);
+    results.push({name:f.name,ym,autoDetected,fallback,ok:S.uploadStatus[type+'_'+ym]||type==='payment'});
+  }
+
+  // 결과 요약 표시
+  if(resultEl){
+    const ok=results.filter(r=>!r.fallback);
+    const fb=results.filter(r=>r.fallback);
+    resultEl.innerHTML=`
+      <div style="font-weight:600;color:#22c55e;margin-bottom:6px">✅ ${arr.length}개 파일 처리 완료</div>
+      ${results.map(r=>`
+        <div class="batch-item">
+          <span style="color:#e2e8f0;font-size:11px">${r.name.length>40?r.name.slice(0,37)+'...':r.name}</span>
+          <span style="margin-left:8px;white-space:nowrap">
+            ${r.fallback
+              ?`<span style="color:#f59e0b;font-size:10px">⚠️ 날짜 미감지→${r.ym}</span>`
+              :r.autoDetected
+                ?`<span style="color:#22c55e;font-size:10px">🔍 자동감지</span>`
+                :''
+            }
+            <span style="background:#6366f122;color:#a5b4fc;padding:1px 6px;border-radius:3px;font-size:10px;margin-left:4px">${r.ym}</span>
+          </span>
+        </div>`).join('')}
+      ${fb.length?`<div style="color:#f59e0b;font-size:10px;margin-top:6px">💡 날짜 미감지 파일은 파일명에 연도+월을 포함하면 자동감지됩니다 (예: Business_Report_2025-03.csv)</div>`:''}
+    `;
+  }
+  initUploadUI(); // 월별 버튼 상태 업데이트
+}
+
+// ═══ 파일 처리 (탭별 분류) ═══
+async function handleFilesFor(files,expectedType){
+  const log=$('ul-log');
+  for(const f of Array.from(files)){
+
+    // ★ Business Report by Parent ASIN — ASIN→SKU 매핑 전용
+    if(expectedType==='biz_parent_map'){
+      const isXlsx=/\.(xlsx|xls)$/i.test(f.name);
+      let rows=[];
+      try{rows=isXlsx?await xlsxToRows(f):await csvToRows(f);}catch(e){addLog(log,f.name,'❌','읽기 오류: '+e.message);continue;}
+      if(!rows.length){addLog(log,f.name,'❌','빈 파일');continue;}
+      const result=parseBizParentMap(rows);
+      if(!result){addLog(log,f.name,'❌','파일 형식 인식 실패 — (Parent) ASIN 컬럼 필요');continue;}
+      const {map}=result;
+      const cnt=Object.keys(map).length;
+      S.parentAsinMap=Object.assign(S.parentAsinMap,map);
+      // ★ 매출 데이터로 절대 저장하지 않음 — 매핑 정보만 저장
+      changed();renderDash();
+      // Update UI
+      const st=$('parent-status');
+      if(st){st.innerHTML=`✅ ${cnt}개 Parent ASIN → Merchant SKU 매핑 완료`;st.style.color='#22c55e';}
+      const info=$('parent-map-info');
+      if(info){
+        const samples=Object.values(map).slice(0,4).map(m=>`<b style="color:#a78bfa">${m.parentAsin}</b> → <b style="color:#e2e8f0">${m.sku}</b>`).join(' &nbsp;·&nbsp; ');
+        info.innerHTML=`매핑 샘플: ${samples}${cnt>4?' 외 '+(cnt-4)+'개':''}`;
+      }
+      const dz=$('dz-parent');if(dz)dz.style.borderColor='#a78bfa';
+      addLog(log,f.name,'✅',`🗂️ Parent ASIN 매핑: ${cnt}개 ASIN ↔ Merchant SKU 매핑 (매출 데이터 별도 업로드 필요)`,{type:'parent_map',removeFn:`clearParentMap()`});
+      continue;
+    }
+
+    if(expectedType==='restock'){
+      const isXlsx=/\.(xlsx|xls)$/i.test(f.name);
+      let rows=[];
+      try{rows=isXlsx?await xlsxToRows(f):await csvToRows(f);}catch(e){addLog(log,f.name,'❌','읽기 오류');continue;}
+      if(!rows.length){addLog(log,f.name,'❌','빈 파일');continue;}
+      const p=parseRestock(rows);
+      if(p?.inv?.length){
+        S.inventory=p.inv;Object.assign(S.skuMap,p.map);
+        changed();renderInv();renderDash();
+        addLog(log,f.name,'✅',`Restock: ${p.inv.length}개 SKU`,{type:'restock',removeFn:`clearRestock()`});
+        $('restock-status').innerHTML='✅ 업로드 완료';$('restock-status').style.color='#22c55e';
+        if($('restock2-status')){$('restock2-status').innerHTML='✅ 업로드 완료';$('restock2-status').style.color='#22c55e';}
+      }else addLog(log,f.name,'❌','Restock 파싱 실패');
+    }
+  }
+}
+
+async function handleFilesForMonth(files,type,ym){
+  const log=$('ul-log');if(!ym)ym=THIS_YM;ensureM(ym);
+  for(const f of Array.from(files)){
+    const nm=f.name;const isPdf=/\.pdf$/i.test(nm);const isXlsx=/\.(xlsx|xls)$/i.test(nm);
+
+    if(type==='payment'&&isPdf){
+      addLog(log,nm,'⏳','PDF 파싱 중...');
+      try{
+        const p=await parsePDF(f);
+        if(p){ensureM(p.ym);S.months[p.ym].payments=p;changed();renderPay();
+          markUploaded('payment',p.ym);
+          updateLog(log,nm,'✅',`Payments (${p.period}): Income ${fmt(p.income)}`,{type:'payment',removeFn:`removeUploadedData('payment','${p.ym}')`});continue;}
+        updateLog(log,nm,'❌','Payment PDF 인식 실패');
+      }catch(e){updateLog(log,nm,'❌','PDF 오류: '+e.message);}
+      continue;
+    }
+
+    if(type==='shipping'&&isPdf){
+      addLog(log,nm,'⏳','인보이스 파싱 중...');
+      try{
+        let inv=await parseInvoicePDF(f);
+        if(!inv){const p=await parsePDF(f);if(p){inv=null;}}
+        if(inv){
+          ensureM(inv.ym);if(!S.months[inv.ym].shipping)S.months[inv.ym].shipping=[];
+          S.months[inv.ym].shipping.push(inv);changed();renderPay();
+          markUploaded('shipping',inv.ym);
+          updateLog(log,nm,'✅',`🚢 배송 인보이스 (${inv.ym}): ${fmt(inv.total)}`,{removeFn:`removeUploadedData('shipping','${inv.ym}')`});continue;}
+        updateLog(log,nm,'❌','배송 인보이스 인식 실패');
+      }catch(e){updateLog(log,nm,'❌','오류: '+e.message);}
+      continue;
+    }
+
+    if(type==='cogs'){
+      let rows=[];
+      try{rows=isXlsx?await xlsxToRows(f):await csvToRows(f);}catch(e){addLog(log,nm,'❌','읽기 오류');continue;}
+      if(!rows.length){addLog(log,nm,'❌','빈 파일');continue;}
+      const orderResult=parseOrders(rows);
+      if(orderResult?.length){
+        const cogsItems=orderResult.map(o=>({sku:o.sku,asin:o.asin,qty:o.units,unitCost:o.avgPrice,totalCost:o.rev}));
+        const cogsTotal=cogsItems.reduce((a,c)=>a+c.totalCost,0);
+        ensureM(ym);S.months[ym].cogs={total:cogsTotal,items:cogsItems};
+        orderResult.forEach(o=>{if(o.sku&&o.asin&&o.asin!=='-'){S.skuMap[o.sku]=o.asin;S.skuMap[o.asin]=o.sku;}});
+        // 생산중 마킹
+        if($('mark-cogs-production')&&$('mark-cogs-production').checked){
+          S.productionOrders[ym]={items:cogsItems,fileName:nm};
+          updateProductionOrderSelect();
+        }
+        changed();renderPay();renderInv();
+        markUploaded('cogs',ym);
+        addLog(log,nm,'✅',`🏭 생산발주 (${ym}): ${cogsItems.length}개 SKU, 원가 ${fmt(cogsTotal)}`,{removeFn:`removeUploadedData('cogs','${ym}')`});
+      }else addLog(log,nm,'❌','생산발주 파싱 실패');
+      continue;
+    }
+
+    if(type==='biz'){
+      let rows=[];
+      try{rows=isXlsx?await xlsxToRows(f):await csvToRows(f);}catch(e){addLog(log,nm,'❌','읽기 오류');continue;}
+      if(!rows.length){addLog(log,nm,'❌','빈 파일');continue;}
+      const hdrs=Object.keys(rows[0]);const dtype=detectType(hdrs);
+
+      // ★ Business Report by Parent ASIN (Merchant SKU 포함) → 자동 매핑 처리 (매출 데이터 무시)
+      if(dtype==='biz_parent_map'){
+        const result=parseBizParentMap(rows);
+        if(result){
+          const{map}=result;
+          const cnt=Object.keys(map).length;
+          S.parentAsinMap=Object.assign(S.parentAsinMap,map);
+          // ★ 매출 데이터로 절대 저장하지 않음
+          changed();renderDash();
+          const st=$('parent-status');if(st){st.innerHTML=`✅ ${cnt}개 Parent ASIN → Merchant SKU 매핑 완료`;st.style.color='#22c55e';}
+          const info=$('parent-map-info');
+          if(info){const s=Object.values(map).slice(0,3).map(m=>`<b style="color:#a78bfa">${m.parentAsin}</b>→<b style="color:#e2e8f0">${m.sku}</b>`).join(' · ');info.innerHTML=`샘플: ${s}`;}
+          addLog(log,nm,'✅',`🗂️ Parent ASIN 매핑 (${ym}): ${cnt}개 ASIN ↔ Merchant SKU 매핑 완료`,{removeFn:`clearParentMap()`});
+        }else addLog(log,nm,'❌','Parent ASIN 파싱 실패');
+        continue;
+      }
+
+      let result=null;
+      if(dtype==='biz_child')result=parseBizChild(rows);
+      else if(dtype==='biz_parent')result=parseBizParent(rows);
+      else result=parseOrders(rows);
+      if(result?.length){
+        ensureM(ym);S.months[ym].orders=result;
+        result.forEach(o=>{if(o.sku&&o.asin&&o.asin!=='-'){S.skuMap[o.sku]=o.asin;S.skuMap[o.asin]=o.sku;}});
+        changed();renderDash();
+        markUploaded('biz',ym);
+        addLog(log,nm,'✅',`매출 (${ym}): ${result.length}개 SKU, 매출 ${fmt(result.reduce((a,v)=>a+v.rev,0))}`,{removeFn:`removeUploadedData('biz','${ym}')`});
+      }else addLog(log,nm,'❌','매출 데이터 파싱 실패');
+      continue;
+    }
+
+    if(type==='ads'){
+      let rows=[];
+      try{rows=isXlsx?await xlsxToRows(f):await csvToRows(f);}catch(e){addLog(log,nm,'❌','읽기 오류');continue;}
+      if(!rows.length){addLog(log,nm,'❌','빈 파일');continue;}
+      const p=parseAds(rows);
+      if(p){
+        if(!S.adsData[ym])S.adsData[ym]={};
+        S.adsData[ym]=p;
+        S.adsRawRows[ym]=rows;
+        applyAds(p);changed();
+        markUploaded('ads',ym);
+        updateAdsFilters();renderAdsInsights();
+        addLog(log,nm,'✅',`광고 (${ym}): 광고비 ${fmt(p.spend)}, ACOS ${p.acos}%, ${p.kwCount}개 키워드`,{removeFn:`removeUploadedData('ads','${ym}')`});
+      }else addLog(log,nm,'❌','광고 데이터 파싱 실패');
+      continue;
+    }
+  }
+}
+
+// Legacy handler for backward compatibility
+async function handleFiles(files){
+  const log=$('ul-log');
+  for(const f of Array.from(files)){
+    const isPdf=/\.pdf$/i.test(f.name);
+    if(isPdf){
+      await handleFilesForMonth([f],'payment',THIS_YM);
+    }else{
+      await handleFilesForMonth([f],'biz',THIS_YM);
+    }
+  }
+}
+
+function updateProductionOrderSelect(){
+  const sel=$('inv-prod-order');if(!sel)return;
+  sel.innerHTML='<option value="">선택 안함</option>';
+  Object.entries(S.productionOrders).forEach(([ym,po])=>{
+    sel.innerHTML+=`<option value="${ym}">🏭 ${ym} — ${po.fileName||'발주서'} (${po.items.length}개 SKU)</option>`;
+  });
+  // Also add from S.months cogs
+  Object.entries(S.months).forEach(([ym,m])=>{
+    if(m.cogs&&!S.productionOrders[ym]){
+      sel.innerHTML+=`<option value="${ym}">🏭 ${ym} 생산발주 (${m.cogs.items.length}개 SKU)</option>`;
+    }
+  });
+}
+
+function changed(){
+  S.source='csv';
+  const b=$('src-badge');b.style.background='#22c55e22';b.style.color='#22c55e';b.textContent='● 실제 데이터';
+  updateMetrics();
+  scheduleSave(); // ★ 자동저장
+}
+function addLog(el,file,icon,msg,opts){
+  // opts: {type, removeFn} — removeFn is a JS expression string called on delete
+  const rmBtn=opts?.removeFn
+    ?`<button onclick="${opts.removeFn};this.closest('.log-item').remove();checkDataBadge()" style="margin-left:8px;background:none;border:1px solid #ef444455;color:#ef4444;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:10px" title="이 데이터 삭제">✕ 삭제</button>`
+    :'';
+  const color=icon==='✅'?'#22c55e':icon==='❌'?'#ef4444':'#f59e0b';
+  el.innerHTML=`<div class="log-item" data-f="${file}"><span>${icon}</span> <b style="color:#e2e8f0">${file}</b>: <span style="color:${color}">${msg}</span>${rmBtn}</div>`+el.innerHTML;
+}
+function updateLog(el,file,icon,msg,opts){
+  const item=el.querySelector(`[data-f="${file}"]`);
+  const color=icon==='✅'?'#22c55e':'#ef4444';
+  const rmBtn=opts?.removeFn
+    ?`<button onclick="${opts.removeFn};this.closest('.log-item').remove();checkDataBadge()" style="margin-left:8px;background:none;border:1px solid #ef444455;color:#ef4444;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:10px" title="이 데이터 삭제">✕ 삭제</button>`
+    :'';
+  if(item)item.innerHTML=`<span>${icon}</span> <b style="color:#e2e8f0">${file}</b>: <span style="color:${color}">${msg}</span>${rmBtn}`;
+  else addLog(el,file,icon,msg,opts);
+}
+function clearAllLogs(){
+  if(!confirm('업로드 로그를 모두 삭제하시겠습니까?\n(실제 데이터는 유지됩니다)'))return;
+  $('ul-log').innerHTML='';
+}
+function clearParentMap(){
+  S.parentAsinMap={};
+  S.childToParentMap={};
+  delete S.months['parent'];
+  const st=$('parent-status');if(st){st.innerHTML='📂 Business Report by Parent ASIN CSV 드래그 또는 클릭';st.style.color='';}
+  const info=$('parent-map-info');if(info)info.innerHTML='';
+  const dz=$('dz-parent');if(dz)dz.style.borderColor='';
+  renderDash();checkDataBadge();scheduleSave();
+}
+function clearRestock(){
+  S.inventory=[];S.skuMap={};
+  const st=$('restock-status');if(st){st.innerHTML='📂 Restock CSV/TXT 드래그 또는 클릭';st.style.color='';}
+  const st2=$('restock2-status');if(st2){st2.innerHTML='📂 Restock CSV/TXT (선택사항)';st2.style.color='';}
+  renderInv();renderDash();checkDataBadge();scheduleSave();
+}
+function checkDataBadge(){
+  const hasData=Object.values(S.months).some(m=>m.payments||m.cogs||m.shipping||m.orders?.length)||Object.keys(S.adsData).length||S.inventory.length||Object.keys(S.parentAsinMap).length;
+  if(!hasData){const b=$('src-badge');b.style.background='#f59e0b22';b.style.color='#f59e0b';b.textContent='● 샘플';}
+}
+
+// ═══ 날짜 필터 ═══
+function setDashFilter(mode){
+  S.dashFilter=mode;
+  document.querySelectorAll('#page-dash .filter-bar .btn-s').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  $('dash-month-sel').style.display=mode==='month'?'':'none';
+  $('dash-start').style.display=mode==='custom'?'':'none';
+  $('dash-date-sep').style.display=mode==='custom'?'':'none';
+  $('dash-end').style.display=mode==='custom'?'':'none';
+  if(mode==='month'){
+    populateMonthSelect('dash-month-sel', ym=>{
+      const m=S.months[ym];
+      return !!(m&&m.orders?.length);
+    });
+  }
+  renderDash();
+}
+function setPayFilter(mode){
+  S.payFilter=mode;
+  document.querySelectorAll('#page-pay .filter-bar .btn-s').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  $('pay-month-sel').style.display=mode==='month'?'':'none';
+  $('pay-start').style.display=mode==='custom'?'':'none';
+  $('pay-date-sep').style.display=mode==='custom'?'':'none';
+  $('pay-end').style.display=mode==='custom'?'':'none';
+  if(mode==='month'){
+    // payment/cogs/shipping 데이터가 있는 월만 드롭다운에 표시
+    populateMonthSelect('pay-month-sel', ym=>{
+      const m=S.months[ym];
+      return !!(m&&(m.payments||m.cogs||m.shipping));
+    });
+  }
+  renderPay();
+}
+function populateMonthSelect(id, filterFn){
+  const sel=$(id);
+  // 'parent' 같은 특수 키 제외, YYYY-MM 형식만 포함
+  let yms=Object.keys(S.months)
+    .filter(ym=>/^\d{4}-\d{2}$/.test(ym))
+    .filter(filterFn||(()=>true))
+    .sort().reverse();
+  if(!yms.length) yms=[THIS_YM]; // 아무 월도 없으면 현재 월
+  sel.innerHTML=yms.map(ym=>`<option value="${ym}">${ym}</option>`).join('');
+}
+function getFilteredMonths(filterType){
+  // 'parent' 등 특수 키 제외, YYYY-MM 형식만
+  const all=Object.entries(S.months).filter(([ym])=>/^\d{4}-\d{2}$/.test(ym));
+  if(filterType==='dash'){
+    if(S.dashFilter==='month'){
+      const sel=$('dash-month-sel').value;
+      if(!sel)return all; // 값 없으면 전체
+      return all.filter(([ym])=>ym===sel);
+    }
+    if(S.dashFilter==='custom'){
+      const s=$('dash-start').value;const e=$('dash-end').value;
+      if(s&&e)return all.filter(([ym])=>ym>=s.slice(0,7)&&ym<=e.slice(0,7));
+      return all;
+    }
+  }
+  if(filterType==='pay'){
+    if(S.payFilter==='month'){
+      const sel=$('pay-month-sel').value;
+      if(!sel)return all; // 값 없으면 전체
+      return all.filter(([ym])=>ym===sel);
+    }
+    if(S.payFilter==='custom'){
+      const s=$('pay-start').value;const e=$('pay-end').value;
+      if(s&&e)return all.filter(([ym])=>ym>=s.slice(0,7)&&ym<=e.slice(0,7));
+      return all;
+    }
+  }
+  return all;
+}
+
+// ═══ 재고 필터/정렬 (다중 선택) ═══
+function toggleInvFilter(f,btn){
+  const filters=S.invFilter;
+  if(f==='all'){
+    // 전체 버튼: 다른 모두 해제
+    filters.clear();filters.add('all');
+    document.querySelectorAll('.inv-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.f==='all'));
+  }else{
+    filters.delete('all');
+    if(filters.has(f)){filters.delete(f);}
+    else{filters.add(f);}
+    if(filters.size===0){filters.add('all');}
+    document.querySelector('.inv-filter-btn[data-f="all"]').classList.toggle('active',filters.has('all'));
+    document.querySelectorAll('.inv-filter-btn:not([data-f="all"])').forEach(b=>{
+      b.classList.toggle('active',filters.has(b.dataset.f));
+    });
+  }
+  renderInv();
+}
+function sortInv(col){
+  if(S.invSort.col===col)S.invSort.asc=!S.invSort.asc;
+  else{S.invSort.col=col;S.invSort.asc=true;}
+  renderInv();
+}
+
+// ═══ 렌더링 ═══
+const bopts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11},boxWidth:12}},tooltip:{backgroundColor:'#13162a',borderColor:'#1e2340',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8'}}};
+
+function renderDash(){
+  // ★ Parent 매핑 배지 업데이트
+  const pmCnt=Object.keys(S.parentAsinMap).length;
+  const pmBadge=$('parent-map-badge');const pmCount=$('parent-map-count');
+  if(pmBadge){pmBadge.style.display=pmCnt>0?'':'none';}
+  if(pmCount)pmCount.textContent=pmCnt;
+
+  const filteredMonths=getFilteredMonths('dash');
+  let tIncome=0,tExpenses=0,tAds=0,tCogs=0,tShipping=0;
+  const srcMonths={payments:[],cogs:[],shipping:[],orders:[]};
+  filteredMonths.forEach(([ym,m])=>{
+    if(m.payments){tIncome+=m.payments.income||0;tExpenses+=m.payments.expenses||0;tAds+=m.payments.advertising||0;srcMonths.payments.push(ym);}
+    if(m.cogs){tCogs+=m.cogs.total||0;srcMonths.cogs.push(ym);}
+    if(m.shipping){m.shipping.forEach(s=>tShipping+=s.total||0);srcMonths.shipping.push(ym);}
+    if(m.orders?.length)srcMonths.orders.push(ym);
+  });
+
+  const DEFAULT_NET_RATE=0.20;
+  const hasPayments=tIncome>0;const hasCogs=tCogs>0;const hasShipping=tShipping>0;
+  const amzFeeRate=hasPayments?((tExpenses-tAds)/tIncome):(1-DEFAULT_NET_RATE);
+  const adRate=hasPayments?(tAds/tIncome):0;
+  const cogsRate=hasCogs?(hasPayments?(tCogs/tIncome):(tCogs/(tCogs+tShipping+1))):0;
+  const shipRate=hasShipping?(hasPayments?(tShipping/tIncome):(tShipping/(tCogs+tShipping+1))):0;
+  const netRate=hasPayments?(1-amzFeeRate-adRate-cogsRate-shipRate):DEFAULT_NET_RATE;
+
+  const cogsMap={};
+  filteredMonths.forEach(([_,m])=>{if(m.cogs)m.cogs.items.forEach(c=>{const k=c.sku.toUpperCase();if(!cogsMap[k])cogsMap[k]={qty:0,total:0};cogsMap[k].qty+=c.qty;cogsMap[k].total+=c.totalCost;});});
+
+  const map={};
+  // ★ Child 주문 데이터만 집계 — Parent Report 데이터는 절대 포함 안 함
+  filteredMonths.forEach(([ym,m])=>{
+    if(m._isParent)return; // 안전장치: parent 전용 데이터 무시
+    (m.orders||[]).forEach(o=>{
+      const msku=toMerchantSku(o.sku,o.asin);const asin=getAsinForSku(msku)||o.asin||'-';
+      if(!map[msku])map[msku]={sku:msku,asin:o.asin||asin,rev:0,units:0};
+      map[msku].rev+=o.rev;map[msku].units+=o.units;
+    });
+  });
+
+  let skus=Object.values(map).sort((a,b)=>b.rev-a.rev).map(s=>{
+    const rev=s.rev;
+    if(!hasPayments&&!hasCogs&&!hasShipping){
+      const profit=Math.round(rev*DEFAULT_NET_RATE);
+      const amzFee=Math.round(rev*(1-DEFAULT_NET_RATE));
+      return{...s,avgPrice:s.units>0?+(rev/s.units).toFixed(2):0,profit,margin:(DEFAULT_NET_RATE*100).toFixed(1),amzFee,adCost:0,skuCogs:0,shipCost:0};
+    }
+    const amzFee=Math.round(rev*amzFeeRate);const adCost=Math.round(rev*adRate);
+    const ck=cogsMap[s.sku.toUpperCase()]||cogsMap[s.asin?.toUpperCase()];
+    let skuCogs=ck&&ck.qty>0&&s.units>0?Math.round((ck.total/ck.qty)*s.units):Math.round(rev*cogsRate);
+    const shipCost=Math.round(rev*shipRate);
+    const profit=rev-amzFee-adCost-skuCogs-shipCost;
+    return{...s,avgPrice:s.units>0?+(rev/s.units).toFixed(2):0,profit,margin:rev>0?((profit/rev)*100).toFixed(1):'0',amzFee,adCost,skuCogs,shipCost};
+  });
+
+  // ★ Parent 그룹핑
+  if(S.dashView==='parent'&&skus.length>1){
+    skus=groupByParent(skus);
+  }
+
+  // ★ 정렬
+  const sc=S.dashSort.col;const sortDir=S.dashSort.asc?1:-1;
+  skus.sort((a,b)=>{
+    let va=a[sc],vb=b[sc];
+    if(typeof va==='string')return va.localeCompare(vb)*sortDir;
+    return((+va||0)-(+vb||0))*sortDir;
+  });
+
+  const totalRev=skus.reduce((a,s)=>a+s.rev,0);
+  const totalPf=skus.reduce((a,s)=>a+s.profit,0);
+  const totalUnits=skus.reduce((a,s)=>a+s.units,0);
+
+  $('d-rev').textContent=fmt(totalRev);
+  $('d-pf').textContent=(totalPf>=0?'':'-')+fmt(totalPf);
+  $('d-pf').style.color=totalPf>=0?'#22c55e':'#ef4444';
+  $('d-units').textContent=totalUnits.toLocaleString()+' units';
+  $('d-cnt').textContent=skus.length+'개';
+
+  const rateInfo=$('d-rates');
+  if(rateInfo){
+    const rateYMs=new Set([...srcMonths.payments,...srcMonths.cogs,...srcMonths.shipping]);
+    const rateSrcLabel=[...rateYMs].sort().join(', ')||'없음';
+    const diagParts=[];
+    if(!hasPayments)diagParts.push('<span style="color:#ef4444">❌ Payments PDF 없음</span>');
+    if(!hasCogs)diagParts.push('<span style="color:#f59e0b">⚠️ 생산발주 없음</span>');
+    if(!hasShipping)diagParts.push('<span style="color:#06b6d4">⚠️ 배송 인보이스 없음</span>');
+    if(hasPayments){
+      rateInfo.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px">
+        <span style="color:#64748b">적용 비율:</span>
+        <span style="background:#ef444422;color:#ef4444;padding:2px 7px;border-radius:4px">수수료 ${(amzFeeRate*100).toFixed(1)}%</span>
+        <span style="background:#ec489922;color:#ec4899;padding:2px 7px;border-radius:4px">광고 ${(adRate*100).toFixed(1)}%</span>
+        ${cogsRate>0?`<span style="background:#f59e0b22;color:#f59e0b;padding:2px 7px;border-radius:4px">원가 ${(cogsRate*100).toFixed(1)}%</span>`:''}
+        ${shipRate>0?`<span style="background:#06b6d422;color:#06b6d4;padding:2px 7px;border-radius:4px">배송 ${(shipRate*100).toFixed(1)}%</span>`:''}
+        <span style="background:#22c55e22;color:#22c55e;padding:2px 7px;border-radius:4px;font-weight:700">순이익률 ${(netRate*100).toFixed(1)}%</span>
+        <span style="color:#64748b">| 근거: ${rateSrcLabel}</span>
+      </div>${diagParts.length?`<div style="margin-top:6px;font-size:11px">${diagParts.join(' · ')}</div>`:''}`;
+    }else{
+      rateInfo.innerHTML=`<div style="background:#ef444411;border:1px solid #ef444433;border-radius:7px;padding:8px;font-size:11px">
+        <div style="color:#ef4444;font-weight:600">⚠️ 기본 추정 (순이익률 20%)</div>
+        <div style="color:#94a3b8;margin-top:4px">${diagParts.join(' · ')}</div></div>`;
+    }
+  }
+
+  // ★ 1. Stacked horizontal bar — total revenue on right
+  const top=skus.slice(0,20);
+  const bH=Math.max(280,top.length*44);
+  $('chartWrap').style.height=bH+'px';$('chartBar').style.height=bH+'px';
+  mkC('chartBar',{type:'bar',data:{labels:top.map(s=>s.sku.length>25?s.sku.slice(0,22)+'…':s.sku),
+    datasets:[
+      {label:'수수료',data:top.map(s=>s.amzFee||0),backgroundColor:'#ef4444cc',stack:'s'},
+      {label:'광고비',data:top.map(s=>s.adCost||0),backgroundColor:'#ec4899cc',stack:'s'},
+      {label:'원가',data:top.map(s=>s.skuCogs||0),backgroundColor:'#f59e0bcc',stack:'s'},
+      {label:'배송비',data:top.map(s=>s.shipCost||0),backgroundColor:'#06b6d4cc',stack:'s'},
+      {label:'순수익',data:top.map(s=>Math.max(0,s.profit)),backgroundColor:'#22c55ecc',stack:'s'},
+    ]},
+    options:{...bopts,indexAxis:'y',
+      layout:{padding:{right:72}},
+      scales:{
+        x:{stacked:true,ticks:{color:'#64748b',font:{size:10},callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:'#1e2340'}},
+        y:{stacked:true,ticks:{color:'#e2e8f0',font:{size:10},autoSkip:false},grid:{color:'#1e2340'},afterFit(sc){sc.width=Math.max(sc.width,160)}}
+      },
+      plugins:{...bopts.plugins,
+        tooltip:{...bopts.plugins.tooltip,callbacks:{label:ctx=>{const rev=top[ctx.dataIndex]?.rev||1;return` ${ctx.dataset.label}: ${fmt(ctx.raw)} (${(ctx.raw/rev*100).toFixed(1)}%)`;}},
+          afterBody:items=>{if(items[0])return[`전체 매출: ${fmt(top[items[0].dataIndex]?.rev||0)}`];}},
+        // ★ 매출 총액 우측 표기
+        afterDraw:undefined
+      },
+      animation:{onComplete(e){
+        const chart=e.chart;const ctx2=chart.ctx;
+        ctx2.save();ctx2.fillStyle='#94a3b8';ctx2.font='bold 10px system-ui';ctx2.textAlign='left';ctx2.textBaseline='middle';
+        chart.data.labels.forEach((_,i)=>{
+          const meta=chart.getDatasetMeta(chart.data.datasets.length-1);
+          const bar=meta.data[i];if(!bar)return;
+          const rev=top[i]?.rev||0;
+          ctx2.fillText('$'+(rev>=1000?(rev/1000).toFixed(0)+'K':rev),bar.x+6,bar.y);
+        });
+        ctx2.restore();
+      }}
+    }});
+
+  // ★ 2. Donut — improved legend visibility
+  const pieData=top.slice(0,9);
+  const pieTotal=pieData.reduce((a,s)=>a+s.rev,0);
+  mkC('chartPie',{type:'doughnut',data:{labels:pieData.map(s=>s.sku),
+    datasets:[{data:pieData.map(s=>s.rev),backgroundColor:PAL,borderWidth:2,borderColor:'#13162a'}]},
+    options:{...bopts,cutout:'52%',
+      plugins:{...bopts.plugins,
+        tooltip:{...bopts.plugins.tooltip,callbacks:{label:ctx=>{const v=ctx.raw;return` ${ctx.label}: ${fmt(v)} (${pieTotal>0?(v/pieTotal*100).toFixed(1):0}%)`;}},
+        },
+        legend:{display:true,position:'bottom',labels:{color:'#e2e8f0',font:{size:11,weight:'600'},boxWidth:12,padding:10,
+          generateLabels:chart=>{const ds=chart.data.datasets[0];return chart.data.labels.map((l,i)=>{
+            const v=ds.data[i];const pct=pieTotal>0?(v/pieTotal*100).toFixed(0):'0';
+            return{text:`${l}  ${fmt(v)} (${pct}%)`,fillStyle:ds.backgroundColor[i],strokeStyle:ds.backgroundColor[i],index:i,hidden:!chart.getDataVisibility(i),fontColor:'#e2e8f0'};
+          });}
+        }}
+      }}});
+
+  // ★ 4. Monthly bar chart — last 12 months, data labels on top, no line
+  const monthlyData={};
+  Object.entries(S.months).forEach(([ym,m])=>{
+    if(!monthlyData[ym])monthlyData[ym]={rev:0,units:0};
+    (m.orders||[]).forEach(o=>{monthlyData[ym].rev+=o.rev;monthlyData[ym].units+=o.units;});
+  });
+  // Limit to recent 12 months
+  const allMonths=Object.keys(monthlyData).sort();
+  const recentMonths=allMonths.slice(-12);
+  if(recentMonths.length>0){
+    const monthRevs=recentMonths.map(ym=>monthlyData[ym].rev);
+    mkC('chartMonthly',{type:'bar',data:{labels:recentMonths,
+      datasets:[{label:'매출',data:monthRevs,backgroundColor:'#6366f1cc',borderRadius:4,borderSkipped:false}]},
+      options:{...bopts,scales:{
+        x:{ticks:{color:'#64748b'},grid:{color:'#1e2340'}},
+        y:{ticks:{color:'#64748b',callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:'#1e2340'}},
+      },plugins:{...bopts.plugins,
+        datalabels:{display:false},
+        tooltip:{...bopts.plugins.tooltip},
+      },
+      animation:{onComplete(e){
+        const chart=e.chart;const ctx2=chart.ctx;
+        ctx2.save();ctx2.fillStyle='#e2e8f0';ctx2.font='bold 11px system-ui';ctx2.textAlign='center';ctx2.textBaseline='bottom';
+        chart.getDatasetMeta(0).data.forEach((bar,i)=>{
+          const v=monthRevs[i];if(!v)return;
+          const label='$'+(v>=1000?(v/1000).toFixed(1)+'K':v);
+          ctx2.fillText(label,bar.x,bar.y-4);
+        });
+        ctx2.restore();
+      }}
+      }});
+  }
+
+  // ★ 5. Table — Parent 뷰일 때 Child SKU 목록 표시
+  const isParentView=S.dashView==='parent';
+  $('d-tbody').innerHTML=skus.map((s,i)=>{
+    const childBadge=isParentView&&s.childSkus&&s.childSkus.length>1
+      ?`<div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px">${s.childSkus.map(c=>`<span style="background:#1e2340;color:#94a3b8;padding:1px 5px;border-radius:3px;font-size:10px">${c}</span>`).join('')}</div>`
+      :'';
+    const countBadge=isParentView&&s.childCount>1
+      ?`<span style="margin-left:4px;background:#6366f122;color:#a5b4fc;font-size:10px;padding:1px 5px;border-radius:3px">${s.childCount}개</span>`
+      :'';
+    return`<tr>
+    <td style="color:#64748b">${i+1}</td>
+    <td style="font-family:monospace;color:#6366f1;font-weight:600;white-space:nowrap">${s.sku}${countBadge}${childBadge}</td>
+    <td style="font-size:10px;color:#64748b;font-family:monospace">${isParentView?'(Parent)':s.asin}</td>
+    <td style="font-weight:600">${fmt(s.rev)}</td>
+    <td style="color:#ef4444;font-size:11px">${fmt(s.amzFee||0)}<span style="color:#64748b;font-size:10px"> (${s.rev>0?((s.amzFee||0)/s.rev*100).toFixed(0):0}%)</span></td>
+    <td style="color:#ec4899;font-size:11px">${fmt(s.adCost||0)}<span style="color:#64748b;font-size:10px"> (${s.rev>0?((s.adCost||0)/s.rev*100).toFixed(0):0}%)</span></td>
+    <td style="color:#f59e0b;font-size:11px">${fmt(s.skuCogs||0)}<span style="color:#64748b;font-size:10px"> (${s.rev>0?((s.skuCogs||0)/s.rev*100).toFixed(0):0}%)</span></td>
+    <td style="color:#06b6d4;font-size:11px">${fmt(s.shipCost||0)}<span style="color:#64748b;font-size:10px"> (${s.rev>0?((s.shipCost||0)/s.rev*100).toFixed(0):0}%)</span></td>
+    <td style="color:${s.profit>=0?'#22c55e':'#ef4444'};font-weight:600">${s.profit>=0?'':'-'}${fmt(s.profit)}</td>
+    <td>${s.units.toLocaleString()}</td>
+    <td style="color:#94a3b8">$${s.avgPrice.toFixed(2)}</td>
+    <td style="color:${+s.margin>=20?'#22c55e':+s.margin>=10?'#f59e0b':'#ef4444'};font-weight:600">${s.margin}%</td>
+  </tr>`;}).join('');
+}
+
+function renderPay(){
+  const filteredMonths=getFilteredMonths('pay');
+  const allPay=filteredMonths.filter(([_,m])=>m.payments||m.cogs||m.shipping).sort(([a],[b])=>a.localeCompare(b));
+  $('pay-empty').style.display=allPay.length?'none':'';
+  $('pay-content').style.display=allPay.length?'':'none';
+  if(!allPay.length)return;
+
+  const t={income:0,expenses:0,netProfit:0,transfers:0,fbaSales:0,fbaRefunds:0,shippingCr:0,promoRebates:0,promoRef:0,invCredit:0,
+    fbaSelling:0,sellingRef:0,fbaTxFees:0,fbaTxRef:0,inboundFees:0,serviceFees:0,refundAdmin:0,advertising:0,adjustments:0,liquidFees:0};
+  allPay.forEach(([_,m])=>{if(m.payments){const p=m.payments;Object.keys(t).forEach(k=>t[k]+=(p[k]||0));}});
+
+  let totalCogs=0;const allCogsItems=[];
+  allPay.forEach(([ym,m])=>{if(m.cogs){totalCogs+=m.cogs.total;allCogsItems.push(...m.cogs.items.map(c=>({...c,ym})));}});
+  let totalShipping=0;const allShipInvoices=[];
+  allPay.forEach(([ym,m])=>{if(m.shipping){m.shipping.forEach(s=>{totalShipping+=s.total;allShipInvoices.push({...s,ym});});}});
+
+  const realNet=t.income-t.expenses-totalCogs-totalShipping;
+  const mg=t.income>0?((realNet/t.income)*100).toFixed(1):0;
+  const costRate=t.income>0?(((totalCogs+totalShipping)/t.income)*100).toFixed(1):0;
+
+  $('p-inc').textContent=fmt(t.income);$('p-exp').textContent='-'+fmt(t.expenses);
+  $('p-cogs').textContent=totalCogs>0?'-'+fmt(totalCogs):'$0';
+  $('p-ship').textContent=totalShipping>0?'-'+fmt(totalShipping):'$0';
+  const ne=$('p-net');ne.textContent=(realNet>=0?'':'-')+fmt(realNet);ne.style.color=realNet>=0?'#22c55e':'#ef4444';
+  $('p-mg').textContent=mg+'%';$('p-mg').style.color=+mg>=20?'#22c55e':+mg>=10?'#f59e0b':'#ef4444';
+  $('p-cogs-rate').textContent=costRate+'%';
+
+  const irow=(lbl,v,c)=>`<div class="irow"><span>${lbl}</span><span style="font-weight:600;color:${c}">${v>=0?'':'-'}${fmt(v)}</span></div>`;
+  $('p-inc-det').innerHTML=[irow('FBA 제품 매출',t.fbaSales,'#6366f1'),
+    t.fbaRefunds?irow('반품 차감',-t.fbaRefunds,'#ef4444'):'',t.shippingCr?irow('배송 크레딧',t.shippingCr,'#22c55e'):'',
+    t.promoRebates?irow('프로모션 리베이트',-t.promoRebates,'#ef4444'):'',
+    `<div class="irow" style="border-top:2px solid #1e2340"><b>순 수입</b><b style="color:#6366f1">${fmt(t.income)}</b></div>`].join('');
+  $('p-exp-det').innerHTML=[irow('Referral 수수료',t.fbaSelling,'#ef4444'),irow('FBA 처리수수료',t.fbaTxFees,'#f97316'),
+    irow('광고비 (PPC)',t.advertising,'#ec4899'),t.inboundFees?irow('인바운드 서비스',t.inboundFees,'#f59e0b'):'',
+    t.serviceFees?irow('서비스 수수료',t.serviceFees,'#94a3b8'):'',
+    `<div class="irow" style="border-top:2px solid #1e2340"><b>총 비용</b><b style="color:#ef4444">-${fmt(t.expenses)}</b></div>`].join('');
+
+  if(allCogsItems.length){
+    const skuMap2={};allCogsItems.forEach(c=>{if(!skuMap2[c.sku])skuMap2[c.sku]={sku:c.sku,qty:0,total:0};skuMap2[c.sku].qty+=c.qty;skuMap2[c.sku].total+=c.totalCost;});
+    const sorted=Object.values(skuMap2).sort((a,b)=>b.total-a.total);
+    $('p-cogs-det').innerHTML=sorted.slice(0,15).map(c=>
+      `<div class="irow"><div><span style="font-size:11px">${c.sku}</span><br/><span style="color:#64748b;font-size:10px">${c.qty.toLocaleString()}ea × $${(c.total/c.qty).toFixed(2)}</span></div><span style="font-weight:600;color:#f59e0b">$${Math.round(c.total).toLocaleString()}</span></div>`
+    ).join('')+`<div class="irow" style="border-top:2px solid #1e2340"><b>제품원가 합계</b><b style="color:#f59e0b">-${fmt(totalCogs)}</b></div>`;
+  }
+  if(allShipInvoices.length){
+    $('p-ship-det').innerHTML=allShipInvoices.map(s=>
+      `<div class="irow"><div><span style="font-size:11px;font-weight:600">${s.vendor}</span><br/><span style="color:#64748b;font-size:10px">#${s.invoiceNo} · ${s.ym}</span></div><span style="font-weight:600;color:#06b6d4">${fmt(s.total)}</span></div>`
+    ).join('')+`<div class="irow" style="border-top:2px solid #1e2340"><b>배송비 합계</b><b style="color:#06b6d4">-${fmt(totalShipping)}</b></div>`;
+  }
+
+  // ★ 6. Monthly chart — stacked bars + income amount labels on top
+  const chartMonths=allPay.filter(([_,m])=>m.payments).sort(([a],[b])=>a.localeCompare(b));
+  if(chartMonths.length>0){
+    const incomeData=chartMonths.map(([_,m])=>m.payments.income);
+    mkC('chartPay',{type:'bar',data:{labels:chartMonths.map(([ym])=>ym),
+      datasets:[
+        {label:'Amazon 비용',data:chartMonths.map(([_,m])=>m.payments.expenses),backgroundColor:'#ef4444cc',stack:'r'},
+        {label:'제품원가',data:chartMonths.map(([ym])=>S.months[ym]?.cogs?.total||0),backgroundColor:'#f59e0bcc',stack:'r'},
+        {label:'배송비',data:chartMonths.map(([ym])=>(S.months[ym]?.shipping||[]).reduce((a,v)=>a+v.total,0)),backgroundColor:'#06b6d4cc',stack:'r'},
+        {label:'순이익',data:chartMonths.map(([ym,m])=>{const c=S.months[ym]?.cogs;const s=S.months[ym]?.shipping;return Math.max(0,m.payments.income-m.payments.expenses-(c?c.total:0)-(s?s.reduce((a,v)=>a+v.total,0):0));}),backgroundColor:'#22c55ecc',stack:'r'},
+      ]},options:{...bopts,
+        scales:{x:{stacked:true,ticks:{color:'#64748b'},grid:{color:'#1e2340'}},y:{stacked:true,ticks:{color:'#64748b',callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:'#1e2340'}}},
+        plugins:{...bopts.plugins,tooltip:{...bopts.plugins.tooltip,callbacks:{label:ctx=>{
+          const inc=incomeData[ctx.dataIndex]||1;return` ${ctx.dataset.label}: ${fmt(ctx.raw)} (${(ctx.raw/inc*100).toFixed(1)}%)`;
+        },afterBody:items=>{if(items[0])return[`─ 총 수입: ${fmt(incomeData[items[0].dataIndex]||0)}`];}}}},
+        animation:{onComplete(e){
+          const chart=e.chart;const ctx2=chart.ctx;
+          ctx2.save();ctx2.fillStyle='#a78bfa';ctx2.font='bold 11px system-ui';ctx2.textAlign='center';ctx2.textBaseline='bottom';
+          // Draw income label above the last stacked bar
+          const lastMeta=chart.getDatasetMeta(chart.data.datasets.length-1);
+          lastMeta.data.forEach((bar,i)=>{
+            const inc=incomeData[i];if(!inc)return;
+            const label='총 $'+(inc>=1000?(inc/1000).toFixed(1)+'K':inc);
+            ctx2.fillText(label,bar.x,bar.y-6);
+          });
+          ctx2.restore();
+        }}
+      }});
+  }
+
+  $('p-list').innerHTML=allPay.reverse().map(([ym,m])=>{
+    const p=m.payments;const c=m.cogs;const s=m.shipping;
+    const shipTotal=s?s.reduce((a,v)=>a+v.total,0):0;
+    const incTxt=p?`수입 <b style="color:#6366f1">${fmt(p.income)}</b> · 비용 <b style="color:#ef4444">${fmt(p.expenses)}</b>`:'';
+    const cogsTxt=c?`원가 <b style="color:#f59e0b">${fmt(c.total)}</b>`:'';
+    const shipTxt=shipTotal>0?`배송 <b style="color:#06b6d4">${fmt(shipTotal)}</b>`:'';
+    return`<div class="irow"><div><span class="tbadge" style="background:#6366f122;color:#6366f1;font-weight:600">${ym}</span></div>
+    <div style="font-size:11px">${[incTxt,cogsTxt,shipTxt].filter(Boolean).join(' · ')}</div></div>`;}).join('');
+}
+
+function renderInv(){
+  const flt=+($('inv-flt')?.value)||35;
+  const slt=+($('inv-slt')?.value)||20;
+  // Recalculate with current lead times
+  let data=S.inventory.map(r=>{
+    const ds=r.dailySales;const cur=r.cur;
+    const opt=Math.round(ds*90);const dl=Math.round(cur/Math.max(ds,0.01));
+    const rawRq=Math.max(0,opt-cur);
+    const rq=Math.ceil(rawRq/100)*100;
+    const urg=dl<(flt+slt)?'🔴 긴급':dl<(flt+slt+30)?'🟡 주의':'🟢 정상';
+    const od=new Date();od.setDate(od.getDate()+Math.max(0,dl-flt-slt-7));
+    const isOverstock=dl>180&&cur>opt*2;
+    return{...r,flt,slt,optimal:opt,daysLeft:dl,reorderQty:rq,urgency:urg,
+      orderDate:rq>0?od.toLocaleDateString('ko-KR'):'-',isOverstock,value:cur*(r.price||0)};
+  });
+
+  // 생산중 발주 데이터 매핑
+  const prodYM=$('inv-prod-order')?.value;
+  const prodItems={};
+  if(prodYM){
+    const po=S.productionOrders[prodYM]||{items:S.months[prodYM]?.cogs?.items||[]};
+    (po.items||[]).forEach(c=>{prodItems[c.sku.toUpperCase()]=c.qty;});
+  }
+
+  // ★ 7. 생산중 수량을 자체권장 주문수량에서 차감
+  data=data.map(r=>{
+    const prodQty=prodItems[r.sku.toUpperCase()]||0;
+    if(prodQty>0&&r.reorderQty>0){
+      const adjusted=Math.max(0,r.reorderQty-prodQty);
+      const adjRounded=Math.ceil(adjusted/100)*100;
+      return{...r,reorderQty:adjRounded,orderDate:adjRounded>0?r.orderDate:'-'};
+    }
+    return r;
+  });
+
+  // Multi-filter
+  const filters=S.invFilter;
+  let filtered=data;
+  if(!filters.has('all')){
+    filtered=data.filter(r=>{
+      if(filters.has('urgent')&&r.urgency.includes('긴급'))return true;
+      if(filters.has('caution')&&r.urgency.includes('주의'))return true;
+      if(filters.has('ok')&&r.urgency.includes('정상'))return true;
+      if(filters.has('overstock')&&r.isOverstock)return true;
+      if(filters.has('producing')&&(prodItems[r.sku.toUpperCase()]||0)>0)return true;
+      return false;
+    });
+  }
+
+  // Sort
+  const sc=S.invSort.col;const asc=S.invSort.asc?1:-1;
+  filtered.sort((a,b)=>{
+    let va=a[sc],vb=b[sc];
+    if(sc==='urgency'){const o={'🔴 긴급':0,'🟡 주의':1,'🟢 정상':2};va=o[va]??3;vb=o[vb]??3;}
+    if(typeof va==='string')return va.localeCompare(vb)*asc;
+    return((va||0)-(vb||0))*asc;
+  });
+
+  const totalValue=data.reduce((a,r)=>a+r.value,0);
+  const totalReorder=data.reduce((a,r)=>a+(r.reorderQty||0),0);
+  $('i-urg').textContent=data.filter(r=>r.urgency.includes('긴급')).length+'개';
+  $('i-cau').textContent=data.filter(r=>r.urgency.includes('주의')).length+'개';
+  $('i-ok').textContent=data.filter(r=>r.urgency.includes('정상')).length+'개';
+  $('i-tot').textContent=totalReorder.toLocaleString()+' ea'+(Object.keys(prodItems).length>0?' (생산중 차감)':'');
+  $('i-val').textContent=fmt(totalValue);
+
+  $('i-tbody').innerHTML=filtered.map(r=>{
+    const prodQty=prodItems[r.sku.toUpperCase()]||0;
+    const rqDisplay=r.reorderQty>0?`<span class="tbadge" style="background:#6366f122;color:#6366f1;font-weight:700">${r.reorderQty.toLocaleString()} ea</span>`:`<span class="tbadge" style="background:#22c55e22;color:#22c55e">불필요</span>`;
+    return`<tr>
+    <td>${r.urgency}${r.isOverstock?' <span class="overstock-badge">과잉</span>':''}</td>
+    <td style="font-family:monospace;color:#e2e8f0;font-weight:600;white-space:nowrap">${r.sku}</td>
+    <td style="font-size:10px;color:#64748b;font-family:monospace">${r.asin}</td>
+    <td>${r.cur.toLocaleString()}</td>
+    <td style="color:#06b6d4">${r.inbd||'-'}</td>
+    <td>${prodQty>0?`<span class="production-badge">🏭 ${prodQty.toLocaleString()}</span>`:'-'}</td>
+    <td>${r.dailySales}/일</td>
+    <td style="font-weight:600;color:${r.daysLeft<(flt+slt)?'#ef4444':r.daysLeft<(flt+slt+30)?'#f59e0b':'#22c55e'}">${r.daysLeft}일</td>
+    <td>${r.amzRq>0?`<span class="tbadge" style="background:#06b6d422;color:#06b6d4">${r.amzRq} ea</span>`:'-'}</td>
+    <td>${rqDisplay}</td>
+    <td style="color:${r.reorderQty>0?'#f59e0b':'#64748b'}">${r.orderDate}</td>
+    <td style="color:#a78bfa">${r.price>0?fmt(r.value):'-'}</td>
+  </tr>`;}).join('');
+}
+
+// ═══ 발주서 Export ═══
+function exportProductionOrder(){
+  if(!S.inventory.length){alert('Restock 데이터를 먼저 업로드하세요.');return;}
+  const wb=XLSX.utils.book_new();
+  const headers=['SKU','ASIN','Product Name','Current Stock','Daily Sales','Recommended Order Qty','Order Date','Unit Cost','Total Cost'];
+  const rows=S.inventory.map(r=>{
+    const cogsMap={};
+    Object.values(S.months).forEach(m=>{if(m.cogs)m.cogs.items.forEach(c=>{cogsMap[c.sku.toUpperCase()]=c.unitCost;});});
+    const unitCost=cogsMap[r.sku.toUpperCase()]||0;
+    return[r.sku,r.asin,r.name,r.cur,r.dailySales,r.reorderQty||0,r.orderDate,unitCost,(r.reorderQty||0)*unitCost];
+  });
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=[{wch:20},{wch:14},{wch:30},{wch:12},{wch:10},{wch:18},{wch:14},{wch:10},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws,'Production Order');
+  XLSX.writeFile(wb,`Production_Order_${THIS_YM}.xlsx`);
+}
+
+// ═══ 광고 ═══
+function applyAds(p){
+  $('a-spend').value=Math.round(p.spend);$('a-impr').value=Math.round(p.impressions);
+  $('a-clicks').value=Math.round(p.clicks);$('a-orders').value=Math.round(p.orders);
+  $('a-acos').value=p.acos;
+  if(p.keywords?.length)$('a-kw').value=p.keywords.slice(0,5).map(k=>k.keyword).join(', ');
+  updateMetrics();
+}
+
+function updateMetrics(){
+  const sp=+$('a-spend').value||1,im=+$('a-impr').value||1,cl=+$('a-clicks').value||1,or=+$('a-orders').value||0;
+
+  // ★ TACOS: 광고 기간과 동기화된 매출로 계산
+  let totalRev=0;
+  const adsYMs=Object.keys(S.adsData);
+  if(adsYMs.length>0){
+    // 광고 데이터가 있는 월의 매출만 사용
+    adsYMs.forEach(ym=>{
+      const m=S.months[ym];
+      if(m){
+        (m.orders||[]).forEach(o=>{totalRev+=o.rev||0;});
+        if(totalRev===0&&m.payments)totalRev+=m.payments.income||0;
+      }
+    });
+  }
+  if(totalRev===0){
+    // Fallback: 전체 매출
+    Object.values(S.months).forEach(m=>{(m.orders||[]).forEach(o=>{totalRev+=o.rev||0;});});
+    if(totalRev===0)Object.values(S.months).forEach(m=>{if(m.payments)totalRev+=m.payments.income||0;});
+  }
+
+  // 총 광고비 (모든 업로드된 광고 기간)
+  let totalAdSpend=0;
+  Object.values(S.adsData).forEach(ad=>{totalAdSpend+=ad.spend||0;});
+  if(totalAdSpend===0)totalAdSpend=sp;
+
+  const tacos=totalRev>0?((totalAdSpend/totalRev)*100).toFixed(1):$('a-tacos').value;
+  if(totalRev>0)$('a-tacos').value=tacos;
+
+  const syncInfo=adsYMs.length>0?`광고 기간: ${adsYMs.sort().join(', ')} 기준`:'';
+
+  $('a-metrics').innerHTML=[
+    {k:'CTR',v:((cl/im)*100).toFixed(2)+'%',w:(cl/im*100)<0.5,d:'업계 평균 0.5%'},
+    {k:'CVR',v:((or/cl)*100).toFixed(2)+'%',w:(or/cl*100)<8,d:'업계 평균 8%'},
+    {k:'CPC',v:'$'+(sp/cl).toFixed(2),w:(sp/cl)>1.5,d:'기준 $1.5'},
+    {k:'ACOS',v:$('a-acos').value+'%',w:+$('a-acos').value>30,d:'목표 < 30%'},
+    {k:'TACOS',v:tacos+'%',w:+tacos>20,d:syncInfo||(totalRev>0?'매출 $'+Math.round(totalRev).toLocaleString()+' 기준':'목표 < 20%')},
+  ].map(m=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e2340"><div><b style="margin-right:6px">${m.k}</b><span style="color:#64748b;font-size:11px">${m.d}</span></div><b style="color:${m.w?'#ef4444':'#22c55e'}">${m.v}</b></div>`).join('');
+}
+
+document.addEventListener('input',e=>{if(['a-spend','a-impr','a-clicks','a-orders','a-acos','a-tacos'].includes(e.target?.id))updateMetrics();});
+
+// ═══ 광고 필터 & 인사이트 ═══
+function updateAdsFilters(){
+  const campSel=$('ads-campaign-filter');
+  const portfolioSel=$('ads-portfolio-filter');
+  const periodSel=$('ads-period-filter');
+  const camps=new Set();const portfolios=new Set();
+  Object.entries(S.adsData).forEach(([ym,ad])=>{
+    (ad.campaigns||[]).forEach(c=>{camps.add(c.name);if(c.portfolio)portfolios.add(c.portfolio);});
+  });
+  campSel.innerHTML='<option value="all">전체 캠페인</option>'+[...camps].map(c=>`<option value="${c}">${c.slice(0,40)}</option>`).join('');
+  portfolioSel.innerHTML='<option value="all">전체</option>'+[...portfolios].filter(Boolean).map(p=>`<option value="${p}">${p}</option>`).join('');
+  periodSel.innerHTML='<option value="all">전체 기간</option>'+Object.keys(S.adsData).sort().reverse().map(ym=>`<option value="${ym}">${ym}</option>`).join('');
+}
+
+function setAdsView(v){
+  S.adsView=v;
+  document.querySelectorAll('#ads-insights .btn-s').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderAdsInsights();
+}
+
+function renderAdsInsights(){
+  const container=$('ads-insights');
+  if(!Object.keys(S.adsData).length){container.style.display='none';return;}
+  container.style.display='block';
+
+  const campFilter=$('ads-campaign-filter').value;
+  const portfolioFilter=$('ads-portfolio-filter').value;
+  const periodFilter=$('ads-period-filter').value;
+
+  // ★ 9. Re-aggregate from rawRows so filters are exact (no cross-campaign keyword bleed)
+  let allKws={};let allCamps={};
+  let totals={spend:0,sales:0,impressions:0,clicks:0,orders:0};
+
+  const relevantYMs=periodFilter==='all'?Object.keys(S.adsData):[periodFilter];
+  relevantYMs.forEach(ym=>{
+    const ad=S.adsData[ym];if(!ad)return;
+    const rows=ad.rawRows||[];
+    rows.forEach(r=>{
+      const {sp,sl,im,cl,or,kw,camp,portfolio,sku}=r;
+      // Apply campaign filter
+      if(campFilter!=='all'&&camp!==campFilter)return;
+      // Apply portfolio filter
+      if(portfolioFilter!=='all'&&portfolio!==portfolioFilter)return;
+
+      // ★ Accumulate filtered totals from raw rows (accurate)
+      totals.spend+=sp;totals.sales+=sl;totals.impressions+=im;totals.clicks+=cl;totals.orders+=or;
+
+      // Keywords: group by keyword+campaign to avoid cross-campaign merge
+      if(kw&&kw!=='--'&&kw!==''&&kw!=='N/A'){
+        const compKey=`${kw}|||${camp}`;
+        if(!allKws[compKey])allKws[compKey]={keyword:kw,spend:0,sales:0,clicks:0,orders:0,impressions:0,campaign:camp,portfolio,sku};
+        allKws[compKey].spend+=sp;allKws[compKey].sales+=sl;allKws[compKey].clicks+=cl;allKws[compKey].orders+=or;allKws[compKey].impressions+=im;
+      }
+
+      // Campaigns
+      if(camp){
+        if(!allCamps[camp])allCamps[camp]={name:camp,spend:0,sales:0,clicks:0,orders:0,impressions:0,portfolio};
+        allCamps[camp].spend+=sp;allCamps[camp].sales+=sl;allCamps[camp].clicks+=cl;allCamps[camp].orders+=or;allCamps[camp].impressions+=im;
+      }
+    });
+  });
+
+  // Summary KPIs (filtered)
+  const filtAcos=totals.sales>0?((totals.spend/totals.sales)*100).toFixed(1):'0';
+  $('ads-insights-summary').innerHTML=`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+    <div class="kpi" style="padding:10px"><div style="color:#64748b;font-size:10px">총 광고비</div><div style="font-size:15px;font-weight:700;color:#ef4444">${fmt(totals.spend)}</div></div>
+    <div class="kpi" style="padding:10px"><div style="color:#64748b;font-size:10px">광고 매출</div><div style="font-size:15px;font-weight:700;color:#22c55e">${fmt(totals.sales)}</div></div>
+    <div class="kpi" style="padding:10px"><div style="color:#64748b;font-size:10px">ACOS</div><div style="font-size:15px;font-weight:700;color:${+filtAcos<=30?'#22c55e':'#ef4444'}">${filtAcos}%</div></div>
+    <div class="kpi" style="padding:10px"><div style="color:#64748b;font-size:10px">ROAS</div><div style="font-size:15px;font-weight:700;color:#6366f1">${totals.spend>0?(totals.sales/totals.spend).toFixed(2):'0'}x</div></div>
+    <div class="kpi" style="padding:10px"><div style="color:#64748b;font-size:10px">총 클릭</div><div style="font-size:15px;font-weight:700;color:#f59e0b">${totals.clicks.toLocaleString()}</div></div>
+    <div class="kpi" style="padding:10px"><div style="color:#64748b;font-size:10px">총 주문</div><div style="font-size:15px;font-weight:700;color:#06b6d4">${totals.orders.toLocaleString()}</div></div>
+  </div>`;
+
+  // ★ 10. Updated benchmarks: CVR 8%, CTR 0.5%, CPC $1.5, ACOS 30%, TACOS 20%
+  const CVR_BENCH=8, CTR_BENCH=0.5, ACOS_BENCH=30;
+
+  if(S.adsView==='keyword'){
+    let sorted=Object.values(allKws).map(k=>{
+      const ctr=k.impressions>0?((k.clicks/k.impressions)*100):0;
+      const cvr=k.clicks>0?((k.orders/k.clicks)*100):0;
+      const acos=k.sales>0?((k.spend/k.sales)*100):0;
+      const roas=k.spend>0?(k.sales/k.spend):0;
+      const cpc=k.clicks>0?(k.spend/k.clicks):0;
+      return{...k,ctr,cvr,acos,roas,cpc};
+    });
+    const sc2=S.adsSort.col;const dir2=S.adsSort.asc?1:-1;
+    sorted.sort((a,b)=>{const va=typeof a[sc2]==='string'?a[sc2]:(+a[sc2]||0);const vb=typeof b[sc2]==='string'?b[sc2]:(+b[sc2]||0);return typeof va==='string'?va.localeCompare(vb)*dir2:((va-vb)*dir2);});
+    const arrow=c=>S.adsSort.col===c?(S.adsSort.asc?' ▲':' ▼'):'';
+    $('ads-table-head').innerHTML=`<tr>
+      <th onclick="sortAdsInsights('keyword')">키워드${arrow('keyword')}</th>
+      <th onclick="sortAdsInsights('campaign')">캠페인${arrow('campaign')}</th>
+      <th onclick="sortAdsInsights('impressions')">Impr${arrow('impressions')}</th>
+      <th onclick="sortAdsInsights('clicks')">Clicks${arrow('clicks')}</th>
+      <th onclick="sortAdsInsights('ctr')">CTR${arrow('ctr')}</th>
+      <th onclick="sortAdsInsights('orders')">Orders${arrow('orders')}</th>
+      <th onclick="sortAdsInsights('cvr')">CVR${arrow('cvr')}</th>
+      <th onclick="sortAdsInsights('spend')">Spend${arrow('spend')}</th>
+      <th onclick="sortAdsInsights('sales')">Sales${arrow('sales')}</th>
+      <th onclick="sortAdsInsights('acos')">ACOS${arrow('acos')}</th>
+      <th onclick="sortAdsInsights('roas')">ROAS${arrow('roas')}</th>
+      <th onclick="sortAdsInsights('cpc')">CPC${arrow('cpc')}</th>
+    </tr>`;
+    $('ads-table-body').innerHTML=sorted.slice(0,200).map(k=>`<tr>
+        <td style="color:#6366f1;font-weight:600;font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${k.keyword}</td>
+        <td style="font-size:10px;color:#64748b;max-width:120px;overflow:hidden;text-overflow:ellipsis">${k.campaign||'-'}</td>
+        <td>${k.impressions.toLocaleString()}</td><td>${k.clicks.toLocaleString()}</td>
+        <td style="color:${k.ctr>=CTR_BENCH?'#22c55e':'#ef4444'}">${k.ctr.toFixed(2)}%</td>
+        <td>${k.orders}</td>
+        <td style="color:${k.cvr>=CVR_BENCH?'#22c55e':'#ef4444'}">${k.cvr.toFixed(1)}%</td>
+        <td style="color:#ef4444">${fmt(k.spend)}</td>
+        <td style="color:#22c55e">${fmt(k.sales)}</td>
+        <td style="color:${k.acos<=ACOS_BENCH?'#22c55e':k.acos<=ACOS_BENCH*1.5?'#f59e0b':'#ef4444'};font-weight:600">${k.acos.toFixed(1)}%</td>
+        <td style="color:${k.roas>=3?'#22c55e':k.roas>=2?'#f59e0b':'#ef4444'}">${k.roas.toFixed(2)}x</td>
+        <td>$${k.cpc.toFixed(2)}</td>
+      </tr>`).join('');
+  }else{
+    let sorted=Object.values(allCamps).map(c=>{
+      const ctr=c.impressions>0?((c.clicks/c.impressions)*100):0;
+      const cvr=c.clicks>0?((c.orders/c.clicks)*100):0;
+      const acos=c.sales>0?((c.spend/c.sales)*100):0;
+      const roas=c.spend>0?(c.sales/c.spend):0;
+      return{...c,ctr,cvr,acos,roas};
+    });
+    const sc2=S.adsSort.col;const dir2=S.adsSort.asc?1:-1;
+    sorted.sort((a,b)=>{const va=typeof a[sc2]==='string'?a[sc2]:(+a[sc2]||0);const vb=typeof b[sc2]==='string'?b[sc2]:(+b[sc2]||0);return typeof va==='string'?va.localeCompare(vb)*dir2:((va-vb)*dir2);});
+    const arrow=c=>S.adsSort.col===c?(S.adsSort.asc?' ▲':' ▼'):'';
+    $('ads-table-head').innerHTML=`<tr>
+      <th onclick="sortAdsInsights('name')">캠페인${arrow('name')}</th>
+      <th onclick="sortAdsInsights('impressions')">Impr${arrow('impressions')}</th>
+      <th onclick="sortAdsInsights('clicks')">Clicks${arrow('clicks')}</th>
+      <th onclick="sortAdsInsights('ctr')">CTR${arrow('ctr')}</th>
+      <th onclick="sortAdsInsights('orders')">Orders${arrow('orders')}</th>
+      <th onclick="sortAdsInsights('cvr')">CVR${arrow('cvr')}</th>
+      <th onclick="sortAdsInsights('spend')">Spend${arrow('spend')}</th>
+      <th onclick="sortAdsInsights('sales')">Sales${arrow('sales')}</th>
+      <th onclick="sortAdsInsights('acos')">ACOS${arrow('acos')}</th>
+      <th onclick="sortAdsInsights('roas')">ROAS${arrow('roas')}</th>
+    </tr>`;
+    $('ads-table-body').innerHTML=sorted.map(c=>`<tr>
+        <td style="color:#6366f1;font-weight:600;font-size:11px">${c.name}</td>
+        <td>${c.impressions.toLocaleString()}</td><td>${c.clicks.toLocaleString()}</td>
+        <td style="color:${c.ctr>=CTR_BENCH?'#22c55e':'#ef4444'}">${c.ctr.toFixed(2)}%</td>
+        <td>${c.orders}</td><td style="color:${c.cvr>=CVR_BENCH?'#22c55e':'#ef4444'}">${c.cvr.toFixed(1)}%</td>
+        <td style="color:#ef4444">${fmt(c.spend)}</td><td style="color:#22c55e">${fmt(c.sales)}</td>
+        <td style="color:${c.acos<=ACOS_BENCH?'#22c55e':c.acos<=ACOS_BENCH*1.5?'#f59e0b':'#ef4444'};font-weight:600">${c.acos.toFixed(1)}%</td>
+        <td style="color:${c.roas>=3?'#22c55e':c.roas>=2?'#f59e0b':'#ef4444'}">${c.roas.toFixed(2)}x</td>
+      </tr>`).join('');
+  }
+}
+
+// ═══ 키워드 비딩 Export (Sponsored Products Bulk Format) ═══
+function exportKeywordBids(){
+  if(!Object.keys(S.adsData).length){alert('광고 데이터를 먼저 업로드하세요.');return;}
+  const allKws={};
+  Object.values(S.adsData).forEach(ad=>{
+    (ad.keywords||[]).forEach(k=>{
+      const key=k.keyword;
+      if(!allKws[key])allKws[key]={...k};
+      else{allKws[key].spend+=k.spend;allKws[key].sales+=k.sales;allKws[key].clicks+=k.clicks;allKws[key].orders+=k.orders;allKws[key].impressions+=k.impressions;}
+    });
+  });
+  const sorted=Object.values(allKws).sort((a,b)=>b.spend-a.spend);
+  const wb=XLSX.utils.book_new();
+  // Sponsored Products Bulk Operations format
+  const headers=['Record ID','Record Type','Campaign ID','Campaign Name','Ad Group Name','State','Keyword or Product Targeting','Match Type','Bid','Keyword Text','Current Spend','Current Sales','Current ACOS','Current CPC','Current CTR','Current CVR','Suggested Bid'];
+  const rows=sorted.map(k=>{
+    const acos=k.sales>0?((k.spend/k.sales)*100).toFixed(1):'0';
+    const cpc=k.clicks>0?(k.spend/k.clicks).toFixed(2):'0';
+    const ctr=k.impressions>0?((k.clicks/k.impressions)*100).toFixed(2):'0';
+    const cvr=k.clicks>0?((k.orders/k.clicks)*100).toFixed(1):'0';
+    // Simple bid suggestion: if ACOS > 25%, reduce bid by 15%; if ACOS < 15%, increase by 10%
+    const currentBid=+cpc;
+    let suggestedBid=currentBid;
+    if(+acos>30)suggestedBid=currentBid*0.8;
+    else if(+acos>25)suggestedBid=currentBid*0.85;
+    else if(+acos<10&&k.orders>0)suggestedBid=currentBid*1.15;
+    else if(+acos<15&&k.orders>0)suggestedBid=currentBid*1.10;
+    return['','Keyword','',k.campaign||'','','enabled',k.keyword,'broad',suggestedBid.toFixed(2),k.keyword,k.spend.toFixed(2),k.sales.toFixed(2),acos+'%','$'+cpc,ctr+'%',cvr+'%','$'+suggestedBid.toFixed(2)];
+  });
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=[{wch:10},{wch:12},{wch:12},{wch:25},{wch:20},{wch:8},{wch:30},{wch:10},{wch:8},{wch:30},{wch:12},{wch:12},{wch:10},{wch:8},{wch:8},{wch:8},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws,'Sponsored Products Bulk');
+
+  // Also add DSP reference sheet
+  const dspHeaders=['Campaign Name','Keyword','Current Bid','Suggested Bid','ACOS','ROAS','Action'];
+  const dspRows=sorted.slice(0,50).map(k=>{
+    const acos=k.sales>0?((k.spend/k.sales)*100).toFixed(1):'0';
+    const roas=k.spend>0?(k.sales/k.spend).toFixed(2):'0';
+    const cpc=k.clicks>0?(k.spend/k.clicks).toFixed(2):'0';
+    let action='유지';
+    if(+acos>30)action='비딩 하향 (-20%)';
+    else if(+acos>25)action='비딩 하향 (-15%)';
+    else if(+acos<15&&k.orders>0)action='비딩 상향 (+10~15%)';
+    return[k.campaign||'',k.keyword,'$'+cpc,'$'+(+acos>25?(+cpc*0.85).toFixed(2):(+acos<15?(+cpc*1.1).toFixed(2):cpc)),acos+'%',roas+'x',action];
+  });
+  const ws2=XLSX.utils.aoa_to_sheet([dspHeaders,...dspRows]);
+  ws2['!cols']=[{wch:25},{wch:30},{wch:12},{wch:14},{wch:10},{wch:8},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Bid Adjustments Summary');
+
+  XLSX.writeFile(wb,`Keyword_Bid_Adjustments_${THIS_YM}.xlsx`);
+}
+
+function saveKey(){
+  const k=$('api-key').value.trim();
+  if(!k.startsWith('sk-ant')){alert('sk-ant-... 형식의 API Key를 입력하세요');return;}
+  S.apiKey=k;try{localStorage.setItem('amz_api_key',k);}catch(e){}
+  $('api-key').value='저장됨';$('key-st').textContent='✅';
+}
+
+async function runAI(){
+  if(!S.apiKey){alert('API Key를 먼저 저장하세요.');return;}
+  const btn=document.querySelector('#page-ads .btn-p:last-of-type');if(!btn)return;
+  btn.textContent='⏳ 분석 중...';btn.disabled=true;
+  $('a-loading').style.display='block';$('a-result').innerHTML='';
+  const v=id=>$(id).value;const sp=v('a-spend'),im=v('a-impr'),cl=v('a-clicks'),or=v('a-orders');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:2500,messages:[{role:'user',content:
+        `Amazon PPC expert. Analyze, respond ONLY valid JSON (Korean, no markdown):\nCampaign:${v('a-camp')} Spend:$${sp} Impr:${im} Clicks:${cl} Orders:${or} ACOS:${v('a-acos')}% TACOS:${v('a-tacos')}% CTR:${((+cl/+im)*100).toFixed(2)}% CVR:${((+or/+cl)*100).toFixed(2)}% CPC:$${(+sp/+cl).toFixed(2)} Keywords:${v('a-kw')}\nJSON:{"score":0,"summary":"","strengths":[""],"improvements":[""],"bidAdjustments":[{"keyword":"","currentBid":"","recommendedBid":"","reason":""}],"newKeywords":[{"keyword":"","matchType":"","suggestedBid":"","reason":""}],"negativeKeywords":[""],"actionPlan":[""]}`
+      }]})});
+    const d=await r.json();if(d.error)throw new Error(d.error.message);
+    let txt=d.content[0].text.replace(/```json|```/g,'').trim();
+    let parsed;
+    try{parsed=JSON.parse(txt);}catch(e){
+      let fix=txt.replace(/,\s*"[^"]*$/, '').replace(/,\s*\{[^}]*$/,'');
+      const ob=(fix.match(/\{/g)||[]).length-(fix.match(/\}/g)||[]).length;
+      const ab=(fix.match(/\[/g)||[]).length-(fix.match(/\]/g)||[]).length;
+      fix+=']'.repeat(Math.max(0,ab))+'}' .repeat(Math.max(0,ob));
+      parsed=JSON.parse(fix);
+    }
+    renderAIResult(parsed);
+  }catch(e){$('a-result').innerHTML=`<div class="card" style="color:#ef4444">오류: ${e.message}</div>`;}
+  $('a-loading').style.display='none';btn.textContent='🤖 AI 광고 전문가 분석 실행';btn.disabled=false;
+}
+
+function renderAIResult(r){
+  const c=r.score>=70?'#22c55e':r.score>=50?'#f59e0b':'#ef4444';
+  $('a-result').innerHTML=`<div class="g21">
+    <div class="card"><div class="sec">🎯 ${r.score}점</div><div style="height:6px;background:#1e2340;border-radius:3px;margin-bottom:10px;overflow:hidden"><div style="width:${r.score}%;height:100%;background:${c}"></div></div>
+    <div style="color:#94a3b8;font-size:12px;line-height:1.7;margin-bottom:10px">${r.summary}</div>
+    <div style="color:#22c55e;font-weight:600;font-size:12px;margin-bottom:4px">✅ 강점</div>${(r.strengths||[]).map(s=>`<div style="color:#94a3b8;font-size:12px;padding-left:6px">• ${s}</div>`).join('')}
+    <div style="color:#f59e0b;font-weight:600;font-size:12px;margin:8px 0 4px">⚠️ 개선</div>${(r.improvements||[]).map(s=>`<div style="color:#94a3b8;font-size:12px;padding-left:6px">• ${s}</div>`).join('')}</div>
+    <div class="card"><div class="sec">🔑 추천 키워드</div>${(r.newKeywords||[]).map(k=>`<div style="background:#0d0f1a;border-radius:7px;padding:8px;margin-bottom:6px"><div style="display:flex;justify-content:space-between"><span style="color:#6366f1;font-weight:600;font-size:12px">${k.keyword}</span><span style="color:#22c55e;font-weight:700">${k.suggestedBid}</span></div><div style="color:#64748b;font-size:11px">${k.reason}</div></div>`).join('')}</div>
+    <div class="card"><div class="sec">💰 입찰가 조정</div><table><thead><tr><th>키워드</th><th>현재</th><th>권장</th><th>사유</th></tr></thead><tbody>${(r.bidAdjustments||[]).map(b=>`<tr><td>${b.keyword}</td><td style="color:#94a3b8">${b.currentBid}</td><td style="color:#22c55e;font-weight:700">${b.recommendedBid}</td><td style="color:#64748b;font-size:11px">${b.reason}</td></tr>`).join('')}</tbody></table></div>
+    <div class="card"><div class="sec">🚫 Negative & ⚡ 액션플랜</div>
+    <div style="margin-bottom:10px"><div style="color:#ef4444;font-weight:600;font-size:12px;margin-bottom:4px">제외</div><div style="display:flex;flex-wrap:wrap;gap:4px">${(r.negativeKeywords||[]).map(k=>`<span class="tbadge" style="background:#ef444422;color:#ef4444">${k}</span>`).join('')}</div></div>
+    <div style="color:#6366f1;font-weight:600;font-size:12px;margin-bottom:4px">액션</div>${(r.actionPlan||[]).map((a,i)=>`<div style="color:#94a3b8;font-size:12px;margin-bottom:4px"><span style="color:#6366f1;font-weight:700">${i+1}.</span> ${a}</div>`).join('')}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// ★ IndexedDB 영구 저장 엔진
+// 새로고침해도 업로드 데이터가 유지됩니다
+// ═══════════════════════════════════════════════
+const DB_NAME='amz_analytics_v1';
+const DB_STORE='appState';
+let _db=null;
+
+function initDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=e=>{
+      e.target.result.createObjectStore(DB_STORE);
+    };
+    req.onsuccess=e=>{_db=e.target.result;res(_db);};
+    req.onerror=e=>rej(e);
+  });
+}
+
+// 저장할 키 목록 (apiKey는 별도 localStorage)
+const PERSIST_KEYS=['months','inventory','skuMap','parentAsinMap','childToParentMap','adsData','uploadStatus','productionOrders'];
+
+let _saveTimer=null;
+function scheduleSave(){
+  // 300ms 디바운스 — 연속 변경 시 마지막 한번만 저장
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>persistState(),300);
+}
+
+async function persistState(){
+  if(!_db)return;
+  const ind=$('save-indicator');
+  if(ind){ind.textContent='💾 저장 중...';ind.style.display='';ind.style.color='#f59e0b';}
+  try{
+    const payload={};
+    PERSIST_KEYS.forEach(k=>{payload[k]=S[k];});
+    payload._savedAt=new Date().toISOString();
+    // adsData의 rawRows가 클 수 있으므로 크기 체크
+    const json=JSON.stringify(payload);
+    const sizeMB=(json.length/1024/1024).toFixed(1);
+    await new Promise((res,rej)=>{
+      const tx=_db.transaction(DB_STORE,'readwrite');
+      tx.objectStore(DB_STORE).put(payload,'main');
+      tx.oncomplete=res;tx.onerror=rej;
+    });
+    if(ind){
+      ind.textContent=`💾 저장됨 (${sizeMB}MB)`;
+      ind.style.display='';ind.style.color='#22c55e';
+    }
+  }catch(e){
+    console.warn('IndexedDB 저장 실패:',e);
+    if(ind){ind.textContent='⚠️ 저장 실패';ind.style.color='#ef4444';}
+  }
+}
+
+async function restoreState(){
+  if(!_db)return false;
+  try{
+    const saved=await new Promise((res,rej)=>{
+      const tx=_db.transaction(DB_STORE,'readonly');
+      const req=tx.objectStore(DB_STORE).get('main');
+      req.onsuccess=e=>res(e.target.result);
+      req.onerror=rej;
+    });
+    if(!saved)return false;
+    PERSIST_KEYS.forEach(k=>{
+      if(saved[k]!==undefined)S[k]=saved[k];
+    });
+    // invFilter는 Set으로 복원
+    if(!(S.invFilter instanceof Set))S.invFilter=new Set(['all']);
+    const ind=$('save-indicator');
+    if(ind&&saved._savedAt){
+      const dt=new Date(saved._savedAt);
+      const label=`${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,'0')}`;
+      ind.textContent=`💾 복원됨 (${label} 저장)`;
+      ind.style.display='';ind.style.color='#22c55e';
+    }
+    return true;
+  }catch(e){
+    console.warn('IndexedDB 복원 실패:',e);
+    return false;
+  }
+}
+
+async function resetAllData(){
+  if(!_db){location.reload();return;}
+  try{
+    await new Promise((res,rej)=>{
+      const tx=_db.transaction(DB_STORE,'readwrite');
+      tx.objectStore(DB_STORE).delete('main');
+      tx.oncomplete=res;tx.onerror=rej;
+    });
+  }catch(e){console.warn('DB clear error',e);}
+  // 상태 초기화
+  S.months={};S.inventory=[];S.skuMap={};S.parentAsinMap={};
+  S.childToParentMap={};S.adsData={};S.uploadStatus={};
+  S.productionOrders={};S.invFilter=new Set(['all']);
+  const ind=$('save-indicator');if(ind)ind.style.display='none';
+  const b=$('src-badge');b.style.background='#f59e0b22';b.style.color='#f59e0b';b.textContent='● 샘플';
+  closeModal('reset');
+  initUploadUI();renderDash();renderPay();renderInv();
+  updateMetrics();updateAdsFilters();renderAdsInsights();
+  // Restock UI 초기화
+  const rs=$('restock-status');if(rs){rs.innerHTML='📂 Restock CSV/TXT 드래그 또는 클릭';rs.style.color='';}
+  const rs2=$('restock2-status');if(rs2){rs2.innerHTML='📂 Restock CSV/TXT (선택사항)';rs2.style.color='';}
+  const ps=$('parent-status');if(ps){ps.innerHTML='📂 CSV 드래그 또는 클릭';ps.style.color='';}
+  const pi=$('parent-map-info');if(pi)pi.innerHTML='';
+  $('ul-log').innerHTML='';
+}
+
+// 저장 용량 정보 계산 (초기화 모달용)
+async function showResetInfo(){
+  openModal('reset');
+  const info=$('reset-storage-info');if(!info)return;
+  try{
+    const saved=await new Promise((res,rej)=>{
+      const tx=_db.transaction(DB_STORE,'readonly');
+      const req=tx.objectStore(DB_STORE).get('main');
+      req.onsuccess=e=>res(e.target.result);req.onerror=rej;
+    });
+    if(!saved){info.innerHTML='저장된 데이터 없음';return;}
+    const dt=new Date(saved._savedAt||0);
+    const months=Object.keys(saved.months||{}).filter(y=>/^\d{4}-\d{2}$/.test(y));
+    const inv=(saved.inventory||[]).length;
+    const ads=Object.keys(saved.adsData||{}).length;
+    const size=(JSON.stringify(saved).length/1024/1024).toFixed(1);
+    info.innerHTML=`
+      <div style="margin-bottom:4px;color:#e2e8f0;font-weight:600">저장된 데이터 현황</div>
+      <div>📅 마지막 저장: ${dt.toLocaleString('ko-KR')}</div>
+      <div>📊 매출 데이터: ${months.length}개월 (${months.slice(-3).join(', ')}${months.length>3?' 등':''})</div>
+      <div>🏭 재고 SKU: ${inv}개</div>
+      <div>📢 광고 데이터: ${ads}개월</div>
+      <div>💾 저장 용량: ${size}MB</div>
+    `;
+  }catch(e){info.innerHTML='용량 확인 실패';}
+}
+function showTab(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+id).classList.add('active');
+  document.querySelectorAll('.hdr .tab').forEach(t=>t.classList.remove('active'));
+  const m={dash:'대시',pay:'수익',inv:'재고',ads:'광고'};
+  document.querySelectorAll('.hdr .tab').forEach(t=>{if(t.textContent.includes(m[id]))t.classList.add('active');});
+  if(id==='pay')renderPay();if(id==='inv'){updateProductionOrderSelect();renderInv();}
+  if(id==='ads'){renderAdsInsights();}
+}
+function openModal(id){$('modal-'+id).classList.add('open');}
+function closeModal(id){$('modal-'+id).classList.remove('open');}
+
+// ═══ 초기화 ═══
+window.addEventListener('DOMContentLoaded',async()=>{
+  if(S.apiKey){$('api-key').value='저장됨';$('key-st').textContent='✅';}
+
+  // ★ IndexedDB 초기화 → 저장 데이터 복원
+  try{
+    await initDB();
+    const restored=await restoreState();
+    if(restored){
+      // 복원 성공: 실제 데이터 배지 표시
+      const hasData=Object.values(S.months).some(m=>m.payments||m.cogs||m.shipping||m.orders?.length)
+        ||Object.keys(S.adsData).length||S.inventory.length||Object.keys(S.parentAsinMap).length;
+      if(hasData){
+        const b=$('src-badge');b.style.background='#22c55e22';b.style.color='#22c55e';b.textContent='● 실제 데이터';
+      }
+      // Restock UI 복원
+      if(S.inventory.length){
+        const rs=$('restock-status');if(rs){rs.innerHTML='✅ 복원됨 ('+S.inventory.length+'개 SKU)';rs.style.color='#22c55e';}
+        const rs2=$('restock2-status');if(rs2){rs2.innerHTML='✅ 복원됨';rs2.style.color='#22c55e';}
+      }
+      // Parent ASIN 매핑 UI 복원
+      const pmCnt=Object.keys(S.parentAsinMap).length;
+      if(pmCnt){
+        const ps=$('parent-status');if(ps){ps.innerHTML=`✅ ${pmCnt}개 Parent ASIN 매핑 복원됨`;ps.style.color='#22c55e';}
+        const dz=$('dz-parent');if(dz)dz.style.borderColor='#a78bfa';
+      }
+      // 광고 필터 복원
+      updateAdsFilters();renderAdsInsights();
+    }
+  }catch(e){
+    console.warn('DB 초기화 실패 (파일 직접 열기 시 발생 가능):', e);
+  }
+
+  initUploadUI();
+  renderDash();renderPay();renderInv();updateMetrics();
+});
+</script>
+<!-- ═══ RESET MODAL ═══ -->
+<div class="modal-bg" id="modal-reset" onclick="if(event.target===this)closeModal('reset')">
+  <div class="modal" style="max-width:420px;text-align:center">
+    <div style="font-size:40px;margin-bottom:12px">🗑️</div>
+    <div style="font-weight:700;font-size:16px;margin-bottom:8px">저장된 데이터 전체 초기화</div>
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:20px;line-height:1.6">
+      업로드된 모든 파일 데이터가 삭제됩니다.<br/>
+      이 작업은 되돌릴 수 없습니다.
+    </div>
+    <div id="reset-storage-info" style="background:#0d0f1a;border-radius:8px;padding:10px;margin-bottom:20px;font-size:12px;color:#64748b;text-align:left"></div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn-s" onclick="closeModal('reset')" style="padding:8px 20px">취소</button>
+      <button onclick="resetAllData()" style="background:#ef4444;color:#fff;border:none;border-radius:7px;padding:8px 20px;cursor:pointer;font-weight:600">전체 삭제</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
